@@ -16,7 +16,13 @@
       fill="none"
       aria-hidden="true"
     >
-      <circle cx="10" cy="10" r="3.5" stroke="currentColor" stroke-width="1.5" />
+      <circle
+        cx="10"
+        cy="10"
+        r="3.5"
+        stroke="currentColor"
+        stroke-width="1.5"
+      />
       <path
         d="M10 2.5V4.5M10 15.5V17.5M2.5 10H4.5M15.5 10H17.5M4.7 4.7L6.1 6.1M13.9 13.9L15.3 15.3M4.7 15.3L6.1 13.9M13.9 6.1L15.3 4.7"
         stroke="currentColor"
