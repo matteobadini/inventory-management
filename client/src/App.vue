@@ -254,6 +254,8 @@ export default {
   --color-info-border-strong: #93c5fd;
   --color-warning-border-soft: #fed7aa;
   --color-danger-border-soft: #fecaca;
+  --color-shadow-modal: rgba(0, 0, 0, 0.15);
+  --color-surface-active: #e2e8f0; /* pressed/hover on muted buttons */
 }
 
 html[data-theme="dark"] {
@@ -316,6 +318,8 @@ html[data-theme="dark"] {
   --color-info-border-strong: rgba(96, 165, 250, 0.4);
   --color-warning-border-soft: rgba(251, 146, 60, 0.4);
   --color-danger-border-soft: rgba(248, 113, 113, 0.4);
+  --color-shadow-modal: rgba(0, 0, 0, 0.55);
+  --color-surface-active: #475569;
 }
 
 * {

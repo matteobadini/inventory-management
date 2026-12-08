@@ -373,10 +373,10 @@ export default {
   align-items: center;
   gap: 0.5rem;
   padding: 0.5rem 0.875rem;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--color-border-strong);
   border-radius: 8px;
-  background: white;
-  color: #0f172a;
+  background: var(--color-surface);
+  color: var(--color-text-strong);
   font-size: 0.875rem;
   white-space: nowrap;
   cursor: pointer;
@@ -386,12 +386,12 @@ export default {
 .export-btn svg {
   width: 16px;
   height: 16px;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
 .export-btn:hover:not(:disabled) {
-  background: #f8fafc;
-  border-color: #64748b;
+  background: var(--color-surface-muted);
+  border-color: var(--color-text-muted);
 }
 
 .export-btn:focus-visible {

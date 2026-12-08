@@ -412,7 +412,7 @@ onUnmounted(() => document.removeEventListener("keydown", onKeydown));
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
+  background: var(--color-overlay);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -421,9 +421,9 @@ onUnmounted(() => document.removeEventListener("keydown", onKeydown));
 }
 
 .modal-container {
-  background: white;
+  background: var(--color-surface);
   border-radius: 12px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 20px 50px var(--color-shadow-modal);
   max-width: 700px;
   width: 100%;
   max-height: 90vh;
@@ -437,20 +437,20 @@ onUnmounted(() => document.removeEventListener("keydown", onKeydown));
   align-items: center;
   justify-content: space-between;
   padding: 1.5rem;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .modal-title {
   font-size: 1.25rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--color-text-strong);
   letter-spacing: -0.025em;
 }
 
 .close-button {
   background: none;
   border: none;
-  color: #64748b;
+  color: var(--color-text-muted);
   cursor: pointer;
   padding: 0.5rem;
   display: flex;
@@ -461,8 +461,8 @@ onUnmounted(() => document.removeEventListener("keydown", onKeydown));
 }
 
 .close-button:hover {
-  background: #f1f5f9;
-  color: #0f172a;
+  background: var(--color-surface-hover);
+  color: var(--color-text-strong);
 }
 
 .modal-body {
@@ -473,20 +473,20 @@ onUnmounted(() => document.removeEventListener("keydown", onKeydown));
 
 .item-summary {
   padding-bottom: 1.5rem;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--color-border);
   margin-bottom: 1.5rem;
 }
 
 .item-name {
   font-size: 1.25rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--color-text-strong);
   margin: 0 0 0.5rem 0;
 }
 
 .item-sku {
   font-size: 0.875rem;
-  color: #64748b;
+  color: var(--color-text-muted);
   font-family: "Monaco", "Courier New", monospace;
   margin-bottom: 1rem;
 }
@@ -508,18 +508,18 @@ onUnmounted(() => document.removeEventListener("keydown", onKeydown));
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
 .info-value {
   font-size: 0.938rem;
-  color: #0f172a;
+  color: var(--color-text-strong);
   font-weight: 500;
 }
 
 .info-value.mono {
   font-family: "Monaco", "Courier New", monospace;
-  color: #2563eb;
+  color: var(--color-accent);
 }
 
 .full-width {
@@ -536,23 +536,23 @@ onUnmounted(() => document.removeEventListener("keydown", onKeydown));
 }
 
 .badge.success {
-  background: #dcfce7;
-  color: #166534;
+  background: var(--color-success-soft-2);
+  color: var(--color-success-text-2);
 }
 
 .badge.info {
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--color-info-soft);
+  color: var(--color-info-text);
 }
 
 .badge.warning {
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--color-warning-soft-2);
+  color: var(--color-warning-text);
 }
 
 .badge.danger {
-  background: #fecaca;
-  color: #991b1b;
+  background: var(--color-danger-soft);
+  color: var(--color-danger-text);
 }
 
 .po-form {
@@ -572,30 +572,30 @@ onUnmounted(() => document.removeEventListener("keydown", onKeydown));
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
 .form-field input,
 .form-field textarea {
   padding: 0.625rem 0.75rem;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--color-border);
   border-radius: 8px;
   font-size: 0.938rem;
-  color: #0f172a;
+  color: var(--color-text-strong);
   font-family: inherit;
-  background: white;
+  background: var(--color-surface);
 }
 
 .form-field input:focus,
 .form-field textarea:focus {
   outline: none;
-  border-color: #2563eb;
+  border-color: var(--color-accent);
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
 }
 
 .form-field input:disabled,
 .form-field textarea:disabled {
-  background: #f1f5f9;
+  background: var(--color-surface-hover);
   cursor: not-allowed;
 }
 
@@ -603,27 +603,27 @@ onUnmounted(() => document.removeEventListener("keydown", onKeydown));
   padding: 0.625rem 0;
   font-size: 1.25rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--color-text-strong);
 }
 
 .state-message {
   text-align: center;
-  color: #64748b;
+  color: var(--color-text-muted);
   padding: 1.5rem 0;
 }
 
 .error-message {
   padding: 0.75rem 1rem;
-  background: #fef2f2;
-  border: 1px solid #fecaca;
+  background: var(--color-danger-faint);
+  border: 1px solid var(--color-danger-border-soft);
   border-radius: 8px;
-  color: #991b1b;
+  color: var(--color-danger-text);
   font-size: 0.875rem;
 }
 
 .modal-footer {
   padding: 1.5rem;
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid var(--color-border);
   display: flex;
   justify-content: flex-end;
   gap: 0.75rem;
@@ -631,37 +631,37 @@ onUnmounted(() => document.removeEventListener("keydown", onKeydown));
 
 .btn-secondary {
   padding: 0.625rem 1.25rem;
-  background: #f1f5f9;
-  border: 1px solid #e2e8f0;
+  background: var(--color-surface-hover);
+  border: 1px solid var(--color-border);
   border-radius: 8px;
   font-weight: 500;
   font-size: 0.875rem;
-  color: #334155;
+  color: var(--color-text-body);
   cursor: pointer;
   transition: all 0.15s ease;
   font-family: inherit;
 }
 
 .btn-secondary:hover {
-  background: #e2e8f0;
-  border-color: #cbd5e1;
+  background: var(--color-surface-active);
+  border-color: var(--color-border-strong);
 }
 
 .btn-primary {
   padding: 0.625rem 1.25rem;
-  background: #0f172a;
-  border: 1px solid #0f172a;
+  background: var(--color-text-strong);
+  border: 1px solid var(--color-text-strong);
   border-radius: 8px;
   font-weight: 500;
   font-size: 0.875rem;
-  color: white;
+  color: var(--color-surface);
   cursor: pointer;
   transition: all 0.15s ease;
   font-family: inherit;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #1e293b;
+  background: var(--color-text);
 }
 
 .btn-primary:disabled {
