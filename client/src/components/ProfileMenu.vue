@@ -1,6 +1,13 @@
 <template>
-  <div class="profile-menu">
-    <button class="profile-button" @click="toggleDropdown" @blur="handleBlur">
+  <div ref="rootRef" class="profile-menu" @focusout="onFocusOut" @keydown="onKeydown">
+    <button
+      ref="triggerRef"
+      class="profile-button"
+      type="button"
+      aria-haspopup="menu"
+      :aria-expanded="isDropdownOpen"
+      @click="toggleDropdown"
+    >
       <div class="avatar">
         {{ getInitials(currentUser.name) }}
       </div>
@@ -22,7 +29,7 @@
       </svg>
     </button>
 
-    <div v-if="isDropdownOpen" class="dropdown-menu">
+    <div v-if="isDropdownOpen" class="dropdown-menu" role="menu">
       <div class="dropdown-header">
         <div class="avatar-large">
           {{ getInitials(currentUser.name) }}
@@ -35,7 +42,12 @@
 
       <div class="dropdown-divider"></div>
 
-      <button class="dropdown-item" @mousedown.prevent="showProfileDetails">
+      <button
+        class="dropdown-item"
+        type="button"
+        role="menuitem"
+        @click="showProfileDetails"
+      >
         <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
           <path
             d="M9 9C10.6569 9 12 7.65685 12 6C12 4.34315 10.6569 3 9 3C7.34315 3 6 4.34315 6 6C6 7.65685 7.34315 9 9 9Z"
@@ -52,7 +64,12 @@
         {{ t("profile.profileDetails") }}
       </button>
 
-      <button class="dropdown-item" @mousedown.prevent="showTasks">
+      <button
+        class="dropdown-item"
+        type="button"
+        role="menuitem"
+        @click="showTasks"
+      >
         <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
           <path
             d="M15 3H3C2.44772 3 2 3.44772 2 4V14C2 14.5523 2.44772 15 3 15H15C15.5523 15 16 14.5523 16 14V4C16 3.44772 15.5523 3 15 3Z"
@@ -75,7 +92,12 @@
 
       <div class="dropdown-divider"></div>
 
-      <button class="dropdown-item logout" @mousedown.prevent="handleLogout">
+      <button
+        class="dropdown-item logout"
+        type="button"
+        role="menuitem"
+        @click="handleLogout"
+      >
         <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
           <path
             d="M7 15H4C3.44772 15 3 14.5523 3 14V4C3 3.44772 3.44772 3 4 3H7"
@@ -101,11 +123,19 @@
 import { ref, computed } from "vue";
 import { useAuth } from "../composables/useAuth";
 import { useI18n } from "../composables/useI18n";
+import { useMenu } from "../composables/useMenu";
 
 const { currentUser, logout, getInitials } = useAuth();
 const { t } = useI18n();
 
 const isDropdownOpen = ref(false);
+const rootRef = ref(null);
+const triggerRef = ref(null);
+const { toggle, close, onFocusOut, onKeydown } = useMenu(
+  isDropdownOpen,
+  rootRef,
+  triggerRef,
+);
 const emit = defineEmits(["show-profile-details", "show-tasks"]);
 
 const pendingTaskCount = computed(() => {
@@ -113,29 +143,20 @@ const pendingTaskCount = computed(() => {
     .length;
 });
 
-const toggleDropdown = () => {
-  isDropdownOpen.value = !isDropdownOpen.value;
-};
-
-const handleBlur = () => {
-  // Delay to allow mousedown events on dropdown items to fire first
-  setTimeout(() => {
-    isDropdownOpen.value = false;
-  }, 200);
-};
+const toggleDropdown = toggle;
 
 const showProfileDetails = () => {
-  isDropdownOpen.value = false;
+  close(true);
   emit("show-profile-details");
 };
 
 const showTasks = () => {
-  isDropdownOpen.value = false;
+  close(true);
   emit("show-tasks");
 };
 
 const handleLogout = () => {
-  isDropdownOpen.value = false;
+  close(true);
   logout();
 };
 </script>
@@ -269,6 +290,22 @@ const handleLogout = () => {
   font-size: 0.875rem;
   font-weight: 500;
   color: var(--color-text-body);
+}
+
+.profile-button:focus-visible,
+.dropdown-item:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+.profile-button:focus-visible {
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .profile-name {
+    display: none;
+  }
 }
 
 .dropdown-item:hover {
