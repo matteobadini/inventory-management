@@ -18,7 +18,7 @@ defineEmits(["retry"]);
 .load-error {
   padding: 2rem;
   text-align: center;
-  color: #ef4444;
+  color: var(--color-danger-strong);
 }
 
 .load-error p {
@@ -27,15 +27,15 @@ defineEmits(["retry"]);
 
 .retry-button {
   padding: 0.5rem 1rem;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--color-border);
   border-radius: 6px;
-  background: white;
-  color: #0f172a;
+  background: var(--color-surface);
+  color: var(--color-text-strong);
   font-size: 0.875rem;
   cursor: pointer;
 }
 
 .retry-button:hover {
-  background: #f1f5f9;
+  background: var(--color-surface-hover);
 }
 </style>

@@ -1584,7 +1584,7 @@ export default {
 }
 
 .row-link:focus-visible {
-  outline: 2px solid #0f172a;
+  outline: 2px solid var(--color-text-strong);
   outline-offset: 2px;
   border-radius: 2px;
 }
