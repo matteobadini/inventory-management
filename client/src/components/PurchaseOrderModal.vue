@@ -80,7 +80,9 @@
                   <div class="info-label">
                     {{ t("purchaseOrder.supplier") }}
                   </div>
-                  <div class="info-value">{{ purchaseOrder.supplier_name }}</div>
+                  <div class="info-value">
+                    {{ purchaseOrder.supplier_name }}
+                  </div>
                 </div>
                 <div class="info-item">
                   <div class="info-label">
