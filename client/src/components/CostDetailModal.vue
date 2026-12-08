@@ -236,23 +236,23 @@ const getOverheadPercentage = () => {
 }
 
 .cost-item.procurement {
-  border-color: #93c5fd;
-  background: #eff6ff;
+  border-color: var(--color-info-border-strong);
+  background: var(--color-accent-soft);
 }
 
 .cost-item.operational {
-  border-color: #c4b5fd;
-  background: #f5f3ff;
+  border-color: var(--color-purple-border);
+  background: var(--color-purple-soft);
 }
 
 .cost-item.labor {
-  border-color: #86efac;
-  background: #f0fdf4;
+  border-color: var(--color-success-border-strong);
+  background: var(--color-success-faint);
 }
 
 .cost-item.overhead {
-  border-color: #fcd34d;
-  background: #fffbeb;
+  border-color: var(--color-warning-border-strong);
+  background: var(--color-warning-faint);
 }
 
 .cost-header {
@@ -298,7 +298,7 @@ const getOverheadPercentage = () => {
 
 .cost-name {
   font-weight: 600;
-  color: #0f172a;
+  color: var(--color-text-strong);
   font-size: 1rem;
   margin-bottom: 0.25rem;
 }
@@ -306,12 +306,12 @@ const getOverheadPercentage = () => {
 .cost-amount {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--color-text-strong);
 }
 
 .cost-percentage {
   font-size: 0.875rem;
-  color: #64748b;
+  color: var(--color-text-muted);
   font-weight: 500;
 }
 </style>
