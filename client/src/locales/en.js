@@ -190,6 +190,7 @@ export default {
       costs: "Total Costs",
     },
     monthlyCostFlow: {
+      barLabel: "{month}: total costs {total}",
       title: "Monthly Cost Flow",
       procurement: "Procurement",
       operational: "Operational",
@@ -385,6 +386,8 @@ export default {
   // Common
   common: {
     loading: "Loading...",
+    loadFailed: "Something went wrong while loading data. Please try again.",
+    retry: "Retry",
     error: "Error",
     noData: "No data available",
     viewDetails: "View Details",

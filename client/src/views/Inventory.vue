@@ -5,9 +5,12 @@
       <p>{{ t("inventory.description") }}</p>
     </div>
 
-    <div v-if="loading" class="loading">{{ t("common.loading") }}</div>
-    <div v-else-if="error" class="error">{{ error }}</div>
-    <div v-else>
+    <LoadError v-if="error" @retry="loadInventory" />
+    <div v-else-if="loading && !loaded" class="loading">
+      {{ t("common.loading") }}
+    </div>
+    <!-- On reloads keep the content mounted (scroll position, charts) and only dim it -->
+    <div v-else :class="{ 'is-busy': loading }" :aria-busy="loading">
       <div class="card">
         <div class="card-header">
           <h3 class="card-title">
@@ -99,7 +102,13 @@
                 @click="showItemDetail(item)"
               >
                 <td>
-                  <strong>{{ item.sku }}</strong>
+                  <button
+                    type="button"
+                    class="row-link"
+                    @click.stop="showItemDetail(item)"
+                  >
+                    <strong>{{ item.sku }}</strong>
+                  </button>
                 </td>
                 <td>{{ translateProductName(item.name) }}</td>
                 <td>{{ translateCategory(item.category) }}</td>
@@ -149,6 +158,8 @@
 <script>
 import { ref, onMounted, watch, computed } from "vue";
 import { api } from "../api";
+import LoadError from "../components/LoadError.vue";
+import { useLatestRequest } from "../composables/useLatestRequest";
 import { useFilters } from "../composables/useFilters";
 import { useI18n } from "../composables/useI18n";
 import { formatCurrencyWithDecimals, convertAmount } from "../utils/currency";
@@ -158,6 +169,7 @@ import InventoryDetailModal from "../components/InventoryDetailModal.vue";
 export default {
   name: "Inventory",
   components: {
+    LoadError,
     InventoryDetailModal,
   },
   setup() {
@@ -166,6 +178,9 @@ export default {
 
     const loading = ref(true);
     const error = ref(null);
+    // True once a load has succeeded; later reloads keep the content visible
+    const loaded = ref(false);
+    const latest = useLatestRequest();
     const items = ref([]);
     const searchQuery = ref("");
 
@@ -213,18 +228,26 @@ export default {
     });
 
     const loadInventory = async () => {
+      const isLatest = latest.next();
       try {
         loading.value = true;
+        error.value = null;
         const filters = getCurrentFilters();
         // Inventory doesn't support month/status filters, only warehouse and category
-        items.value = await api.getInventory({
+        const result = await api.getInventory({
           warehouse: filters.warehouse,
           category: filters.category,
         });
+        if (!isLatest()) return;
+        items.value = result;
+        loaded.value = true;
       } catch (err) {
-        error.value = "Failed to load inventory: " + err.message;
+        if (!isLatest()) return;
+        console.error(err);
+        error.value = t("common.loadFailed");
       } finally {
-        loading.value = false;
+        // A superseded request must not clear the spinner of the newer one
+        if (isLatest()) loading.value = false;
       }
     };
 
@@ -310,9 +333,11 @@ export default {
     onMounted(loadInventory);
 
     return {
+      loadInventory,
       t,
       loading,
       error,
+      loaded,
       items,
       searchQuery,
       filteredItems,
@@ -485,5 +510,27 @@ export default {
 
 .clickable-row:hover {
   background: #eff6ff !important;
+}
+
+.is-busy {
+  opacity: 0.6;
+  transition: opacity 0.15s ease;
+}
+
+/* Real button inside a clickable row: looks like the text it replaces */
+.row-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+.row-link:focus-visible {
+  outline: 2px solid #0f172a;
+  outline-offset: 2px;
+  border-radius: 2px;
 }
 </style>
