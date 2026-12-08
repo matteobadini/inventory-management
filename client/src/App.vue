@@ -47,6 +47,7 @@
             Reports
           </router-link>
         </nav>
+        <ThemeToggle />
         <LanguageSwitcher />
         <ProfileMenu
           @show-profile-details="showProfileDetails = true"
@@ -85,6 +86,7 @@ import ProfileMenu from "./components/ProfileMenu.vue";
 import ProfileDetailsModal from "./components/ProfileDetailsModal.vue";
 import TasksModal from "./components/TasksModal.vue";
 import LanguageSwitcher from "./components/LanguageSwitcher.vue";
+import ThemeToggle from "./components/ThemeToggle.vue";
 
 export default {
   name: "App",
@@ -94,6 +96,7 @@ export default {
     ProfileDetailsModal,
     TasksModal,
     LanguageSwitcher,
+    ThemeToggle,
   },
   setup() {
     const { currentUser } = useAuth();
@@ -186,6 +189,55 @@ export default {
 </script>
 
 <style>
+/*
+ * Theme tokens. Light values equal the original hardcoded slate palette.
+ * Dark overrides apply when useTheme sets data-theme="dark" on <html>.
+ * Status colors (green/blue/yellow/red, badges) are intentionally not tokenized.
+ */
+:root {
+  color-scheme: light; /* native inputs, scrollbars follow the theme */
+  --color-bg: #f8fafc;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f8fafc; /* table head, hover rows, filter bar */
+  --color-surface-hover: #f1f5f9;
+  --color-text-strong: #0f172a; /* headings, values */
+  --color-text: #1e293b;
+  --color-text-body: #334155; /* table cells, buttons */
+  --color-text-secondary: #475569;
+  --color-text-muted: #64748b;
+  --color-text-subtle: #94a3b8;
+  --color-border: #e2e8f0;
+  --color-border-strong: #cbd5e1;
+  --color-border-subtle: #f1f5f9; /* table row separators */
+  --color-header-bg: #ffffff;
+  --color-accent: #2563eb;
+  --color-accent-soft: #eff6ff; /* active nav tab, selected rows */
+  --color-shadow: rgba(0, 0, 0, 0.06);
+  --color-overlay: rgba(0, 0, 0, 0.5);
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: #0f172a;
+  --color-surface: #1e293b;
+  --color-surface-muted: #162033;
+  --color-surface-hover: #334155;
+  --color-text-strong: #f8fafc;
+  --color-text: #e2e8f0;
+  --color-text-body: #e2e8f0;
+  --color-text-secondary: #cbd5e1;
+  --color-text-muted: #94a3b8;
+  --color-text-subtle: #64748b;
+  --color-border: #334155;
+  --color-border-strong: #475569;
+  --color-border-subtle: #273449;
+  --color-header-bg: #1e293b;
+  --color-accent: #60a5fa;
+  --color-accent-soft: rgba(96, 165, 250, 0.16);
+  --color-shadow: rgba(0, 0, 0, 0.35);
+  --color-overlay: rgba(0, 0, 0, 0.65);
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -203,8 +255,8 @@ body {
     Ubuntu,
     Cantarell,
     sans-serif;
-  background: #f8fafc;
-  color: #1e293b;
+  background: var(--color-bg);
+  color: var(--color-text);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -216,9 +268,9 @@ body {
 }
 
 .top-nav {
-  background: #ffffff;
-  border-bottom: 1px solid #e2e8f0;
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+  background: var(--color-header-bg);
+  border-bottom: 1px solid var(--color-border);
+  box-shadow: 0 1px 3px 0 var(--color-shadow);
   position: sticky;
   top: 0;
   z-index: 100;
@@ -238,7 +290,8 @@ body {
   margin-right: 1rem;
 }
 
-.nav-container > .language-switcher {
+.nav-container > .language-switcher,
+.nav-container > .theme-toggle {
   margin-right: 1rem;
 }
 
@@ -251,16 +304,16 @@ body {
 .logo h1 {
   font-size: 1.375rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--color-text-strong);
   letter-spacing: -0.025em;
 }
 
 .subtitle {
   font-size: 0.813rem;
-  color: #64748b;
+  color: var(--color-text-muted);
   font-weight: 400;
   padding-left: 0.75rem;
-  border-left: 1px solid #e2e8f0;
+  border-left: 1px solid var(--color-border);
 }
 
 .nav-tabs {
@@ -270,7 +323,7 @@ body {
 
 .nav-tabs a {
   padding: 0.625rem 1.25rem;
-  color: #64748b;
+  color: var(--color-text-muted);
   text-decoration: none;
   font-weight: 500;
   font-size: 0.938rem;
@@ -280,13 +333,13 @@ body {
 }
 
 .nav-tabs a:hover {
-  color: #0f172a;
-  background: #f1f5f9;
+  color: var(--color-text-strong);
+  background: var(--color-surface-hover);
 }
 
 .nav-tabs a.active {
-  color: #2563eb;
-  background: #eff6ff;
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
 }
 
 .nav-tabs a.active::after {
@@ -296,7 +349,7 @@ body {
   left: 0;
   right: 0;
   height: 2px;
-  background: #2563eb;
+  background: var(--color-accent);
 }
 
 .main-content {
@@ -314,13 +367,13 @@ body {
 .page-header h2 {
   font-size: 1.875rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--color-text-strong);
   margin-bottom: 0.375rem;
   letter-spacing: -0.025em;
 }
 
 .page-header p {
-  color: #64748b;
+  color: var(--color-text-muted);
   font-size: 0.938rem;
 }
 
@@ -332,20 +385,20 @@ body {
 }
 
 .stat-card {
-  background: white;
+  background: var(--color-surface);
   padding: 1.25rem;
   border-radius: 10px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--color-border);
   transition: all 0.2s ease;
 }
 
 .stat-card:hover {
-  border-color: #cbd5e1;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+  border-color: var(--color-border-strong);
+  box-shadow: 0 4px 12px var(--color-shadow);
 }
 
 .stat-label {
-  color: #64748b;
+  color: var(--color-text-muted);
   font-size: 0.875rem;
   font-weight: 600;
   text-transform: uppercase;
@@ -356,7 +409,7 @@ body {
 .stat-value {
   font-size: 2.25rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--color-text-strong);
   letter-spacing: -0.025em;
 }
 
@@ -377,10 +430,10 @@ body {
 }
 
 .card {
-  background: white;
+  background: var(--color-surface);
   border-radius: 10px;
   padding: 1.25rem;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--color-border);
   margin-bottom: 1.25rem;
 }
 
@@ -390,13 +443,13 @@ body {
   align-items: center;
   margin-bottom: 1rem;
   padding-bottom: 0.875rem;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .card-title {
   font-size: 1.125rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--color-text-strong);
   letter-spacing: -0.025em;
 }
 
@@ -410,16 +463,16 @@ table {
 }
 
 thead {
-  background: #f8fafc;
-  border-top: 1px solid #e2e8f0;
-  border-bottom: 1px solid #e2e8f0;
+  background: var(--color-surface-muted);
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
 }
 
 th {
   text-align: left;
   padding: 0.5rem 0.75rem;
   font-weight: 600;
-  color: #475569;
+  color: var(--color-text-secondary);
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -427,8 +480,8 @@ th {
 
 td {
   padding: 0.5rem 0.75rem;
-  border-top: 1px solid #f1f5f9;
-  color: #334155;
+  border-top: 1px solid var(--color-border-subtle);
+  color: var(--color-text-body);
   font-size: 0.875rem;
 }
 
@@ -437,7 +490,7 @@ tbody tr {
 }
 
 tbody tr:hover {
-  background: #f8fafc;
+  background: var(--color-surface-muted);
 }
 
 .badge {
@@ -503,7 +556,7 @@ tbody tr:hover {
 .loading {
   text-align: center;
   padding: 3rem;
-  color: #64748b;
+  color: var(--color-text-muted);
   font-size: 0.938rem;
 }
 

@@ -374,6 +374,12 @@ export default {
     noNotes: "なし",
   },
 
+  // Theme
+  theme: {
+    switchToDark: "ダークモードに切り替え",
+    switchToLight: "ライトモードに切り替え",
+  },
+
   // Language
   language: {
     english: "English",
