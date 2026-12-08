@@ -145,7 +145,17 @@ export const api = {
     return response.data;
   },
 
-  // Deliberately messy formatting to exercise the Prettier PostToolUse hook
+  async getQuarterlyReports() {
+    const response = await axios.get(`${API_BASE_URL}/reports/quarterly`);
+    return response.data;
+  },
+
+  async getMonthlyTrends() {
+    const response = await axios.get(`${API_BASE_URL}/reports/monthly-trends`);
+    return response.data;
+  },
+
+  // Client-side low-stock filter over /inventory (added while testing the Prettier hook)
   async getLowStockItems(threshold = 10, filters = {}) {
     const params = new URLSearchParams();
     if (filters.warehouse && filters.warehouse !== "all")
