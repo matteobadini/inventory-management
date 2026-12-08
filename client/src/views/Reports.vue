@@ -64,7 +64,8 @@
             >
               <!-- aria-label on a plain <li> is not reliably announced; use hidden text -->
               <span class="sr-only">
-                {{ formatMonth(month.month) }}: {{ formatCurrency(month.revenue) }}
+                {{ formatMonth(month.month) }}:
+                {{ formatCurrency(month.revenue) }}
               </span>
               <div class="bar-container" aria-hidden="true">
                 <div

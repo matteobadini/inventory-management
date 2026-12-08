@@ -46,7 +46,7 @@
             to="/reports"
             :class="{ active: $route.path === '/reports' }"
           >
-            Reports
+            {{ t("nav.reports") }}
           </router-link>
         </nav>
         <div class="nav-actions">

@@ -1,7 +1,7 @@
 <template>
   <BaseModal
     :is-open="Boolean(isOpen && inventoryItem)"
-    title="Inventory Item Details"
+    :title="t('inventory.detail.title')"
     size="lg"
     @close="$emit('close')"
   >
@@ -35,69 +35,80 @@
         <h4 class="item-name">
           {{ translateProductName(inventoryItem.name) }}
         </h4>
-        <div class="item-sku">SKU: {{ inventoryItem.sku }}</div>
+        <div class="item-sku">
+          {{ t("inventory.detail.skuLabel", { sku: inventoryItem.sku }) }}
+        </div>
       </div>
       <span class="stock-badge" :class="getStockStatusClass()">
-        {{ getStockStatus() }}
+        {{ getStockStatusLabel() }}
       </span>
     </div>
 
     <div class="stock-summary">
       <div class="summary-card primary">
-        <div class="summary-label">Quantity on Hand</div>
+        <div class="summary-label">
+          {{ t("inventory.table.quantityOnHand") }}
+        </div>
         <div class="summary-value">
-          {{ inventoryItem.quantity_on_hand }} units
+          {{ t("common.unitsCount", { count: inventoryItem.quantity_on_hand }) }}
         </div>
       </div>
       <div class="summary-card" :class="getSummaryCardClass()">
-        <div class="summary-label">Stock Level</div>
+        <div class="summary-label">{{ t("inventory.detail.stockLevel") }}</div>
         <div class="summary-value">{{ stockPercentage }}%</div>
-        <div class="summary-subtitle">vs. reorder point</div>
+        <div class="summary-subtitle">
+          {{ t("inventory.detail.vsReorderPoint") }}
+        </div>
       </div>
     </div>
 
     <div class="info-grid">
       <div class="info-item">
-        <div class="info-label">Category</div>
-        <div class="info-value">{{ inventoryItem.category }}</div>
+        <div class="info-label">{{ t("inventory.table.category") }}</div>
+        <div class="info-value">{{ translateCategory(inventoryItem.category) }}</div>
       </div>
 
       <div class="info-item">
-        <div class="info-label">Location</div>
+        <div class="info-label">{{ t("inventory.table.location") }}</div>
         <div class="info-value">{{ inventoryItem.location }}</div>
       </div>
 
       <div class="info-item">
-        <div class="info-label">Reorder Point</div>
-        <div class="info-value">{{ inventoryItem.reorder_point }} units</div>
+        <div class="info-label">{{ t("inventory.table.reorderPoint") }}</div>
+        <div class="info-value">
+          {{ t("common.unitsCount", { count: inventoryItem.reorder_point }) }}
+        </div>
       </div>
 
       <div class="info-item">
-        <div class="info-label">Units Remaining</div>
+        <div class="info-label">{{ t("inventory.detail.unitsRemaining") }}</div>
         <div class="info-value">
           <span
             :style="{
               color:
                 inventoryItem.quantity_on_hand <= inventoryItem.reorder_point
-                  ? '#ef4444'
-                  : '#10b981',
+                  ? 'var(--color-danger-strong)'
+                  : 'var(--color-positive)',
             }"
           >
-            {{ inventoryItem.quantity_on_hand - inventoryItem.reorder_point }}
-            units
+            {{
+              t("common.unitsCount", {
+                count: inventoryItem.quantity_on_hand - inventoryItem.reorder_point,
+              })
+            }}
           </span>
         </div>
       </div>
 
       <div class="info-item">
-        <div class="info-label">Unit Cost</div>
+        <div class="info-label">{{ t("inventory.table.unitCost") }}</div>
         <div class="info-value">
           {{ currencySymbol }}{{ inventoryItem.unit_cost.toFixed(2) }}
         </div>
       </div>
 
       <div class="info-item">
-        <div class="info-label">Total Value</div>
+        <div class="info-label">{{ t("inventory.table.totalValue") }}</div>
         <div class="info-value total-value">
           {{ currencySymbol
           }}{{
@@ -110,24 +121,26 @@
       </div>
 
       <div class="info-item">
-        <div class="info-label">Warehouse</div>
+        <div class="info-label">{{ t("inventory.table.warehouse") }}</div>
         <div class="info-value">
           {{ translateWarehouse(inventoryItem.location) }}
         </div>
       </div>
 
       <div class="info-item">
-        <div class="info-label">Status</div>
+        <div class="info-label">{{ t("inventory.table.status") }}</div>
         <div class="info-value">
           <span :class="['badge', getStockStatusClass()]">
-            {{ getStockStatus() }}
+            {{ getStockStatusLabel() }}
           </span>
         </div>
       </div>
     </div>
 
     <template #footer="{ close }">
-      <button class="btn-secondary" @click="close">Close</button>
+      <button class="btn-secondary" @click="close">
+        {{ t("common.close") }}
+      </button>
     </template>
   </BaseModal>
 </template>
@@ -137,7 +150,20 @@ import BaseModal from "./BaseModal.vue";
 import { computed } from "vue";
 import { useI18n } from "../composables/useI18n";
 
-const { currentCurrency, translateProductName, translateWarehouse } = useI18n();
+const { t, currentCurrency, translateProductName, translateWarehouse } =
+  useI18n();
+
+// Category names come from the API in English; map them to locale keys
+const CATEGORY_KEYS = {
+  "Circuit Boards": "circuitBoards",
+  Sensors: "sensors",
+  Actuators: "actuators",
+  Controllers: "controllers",
+  "Power Supplies": "powerSupplies",
+};
+const translateCategory = (category) =>
+  CATEGORY_KEYS[category] ? t(`categories.${CATEGORY_KEYS[category]}`) : category;
+
 
 const currencySymbol = computed(() => {
   return currentCurrency.value === "JPY" ? "¥" : "$";
@@ -170,39 +196,46 @@ const stockPercentage = computed(() => {
 });
 
 const getStockStatus = () => {
-  if (!props.inventoryItem) return "Unknown";
+  if (!props.inventoryItem) return "unknown";
   if (
     props.inventoryItem.quantity_on_hand <= props.inventoryItem.reorder_point
   ) {
-    return "Low Stock";
+    return "lowStock";
   } else if (
     props.inventoryItem.quantity_on_hand <=
     props.inventoryItem.reorder_point * 1.5
   ) {
-    return "Adequate";
+    return "adequate";
   } else {
-    return "In Stock";
+    return "inStock";
   }
+};
+
+const getStockStatusLabel = () => {
+  const status = getStockStatus();
+  return status === "unknown"
+    ? t("inventory.detail.unknown")
+    : t(`status.${status}`);
 };
 
 const getStockStatusClass = () => {
   const status = getStockStatus();
-  if (status === "Low Stock") return "danger";
-  if (status === "Adequate") return "warning";
+  if (status === "lowStock") return "danger";
+  if (status === "adequate") return "warning";
   return "success";
 };
 
 const getStockIconClass = () => {
   const status = getStockStatus();
-  if (status === "Low Stock") return "danger-icon";
-  if (status === "Adequate") return "warning-icon";
+  if (status === "lowStock") return "danger-icon";
+  if (status === "adequate") return "warning-icon";
   return "success-icon";
 };
 
 const getSummaryCardClass = () => {
   const status = getStockStatus();
-  if (status === "Low Stock") return "danger-card";
-  if (status === "Adequate") return "warning-card";
+  if (status === "lowStock") return "danger-card";
+  if (status === "adequate") return "warning-card";
   return "success-card";
 };
 </script>
