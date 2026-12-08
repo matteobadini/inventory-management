@@ -1,5 +1,7 @@
 <template>
   <div class="app">
+    <!-- One sticky wrapper so the header can grow/wrap without a fixed offset for the filter bar -->
+    <div class="sticky-chrome">
     <header class="top-nav">
       <div class="nav-container">
         <div class="logo">
@@ -47,15 +49,18 @@
             Reports
           </router-link>
         </nav>
-        <ThemeToggle />
-        <LanguageSwitcher />
-        <ProfileMenu
-          @show-profile-details="showProfileDetails = true"
-          @show-tasks="showTasks = true"
-        />
+        <div class="nav-actions">
+          <ThemeToggle />
+          <LanguageSwitcher />
+          <ProfileMenu
+            @show-profile-details="showProfileDetails = true"
+            @show-tasks="showTasks = true"
+          />
+        </div>
       </div>
     </header>
     <FilterBar />
+    </div>
     <main class="main-content">
       <router-view />
     </main>
@@ -355,6 +360,10 @@ body {
   background: var(--color-header-bg);
   border-bottom: 1px solid var(--color-border);
   box-shadow: 0 1px 3px 0 var(--color-shadow-nav);
+}
+
+/* Header + filter bar stick together; height may vary when the header wraps */
+.sticky-chrome {
   position: sticky;
   top: 0;
   z-index: 100;
@@ -365,18 +374,24 @@ body {
   margin: 0 auto;
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  column-gap: 1rem;
   padding: 0 2rem;
-  height: 70px;
+  min-height: 70px;
 }
 
 .nav-container > .nav-tabs {
   margin-left: auto;
-  margin-right: 1rem;
 }
 
-.nav-container > .language-switcher,
-.nav-container > .theme-toggle {
-  margin-right: 1rem;
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.logo {
+  flex-shrink: 0;
 }
 
 .logo {
@@ -403,6 +418,23 @@ body {
 .nav-tabs {
   display: flex;
   gap: 0.25rem;
+  min-width: 0;
+  /* Tabs scroll inside the nav instead of widening the page */
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.nav-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.nav-tabs a {
+  white-space: nowrap;
+}
+
+.nav-tabs a:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
 }
 
 .nav-tabs a {
@@ -429,11 +461,44 @@ body {
 .nav-tabs a.active::after {
   content: "";
   position: absolute;
-  bottom: -1px;
+  bottom: 0;
   left: 0;
   right: 0;
   height: 2px;
   background: var(--color-accent);
+}
+
+/* Narrow widths: drop subtitle, put tabs on their own scrollable row */
+@media (max-width: 1100px) {
+  .subtitle {
+    display: none;
+  }
+
+  .nav-container {
+    padding: 0.5rem 1rem;
+    row-gap: 0.25rem;
+  }
+
+  .nav-container > .nav-tabs {
+    order: 3;
+    flex: 1 1 100%;
+    margin-left: 0;
+  }
+
+  .nav-container > .nav-actions {
+    margin-left: auto;
+  }
+}
+
+/* On phones the stacked header + filters would cover too much; let them scroll away */
+@media (max-width: 768px) {
+  .sticky-chrome {
+    position: static;
+  }
+
+  .main-content {
+    padding: 1rem;
+  }
 }
 
 .main-content {

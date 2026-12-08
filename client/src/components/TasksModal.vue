@@ -2,11 +2,30 @@
   <Teleport to="body">
     <Transition name="modal">
       <div v-if="isOpen" class="modal-overlay" @click="close">
-        <div class="modal-container tasks-modal-container" @click.stop>
+        <div
+          ref="containerRef"
+          class="modal-container tasks-modal-container"
+          role="dialog"
+          aria-modal="true"
+          :aria-labelledby="titleId"
+          tabindex="-1"
+          @click.stop
+        >
           <div class="modal-header">
-            <h3 class="modal-title">{{ t("tasks.title") }}</h3>
-            <button class="close-button" @click="close">
-              <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <h3 :id="titleId" class="modal-title">{{ t("tasks.title") }}</h3>
+            <button
+              class="close-button"
+              type="button"
+              :aria-label="t('common.close')"
+              @click="close"
+            >
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 20 20"
+                fill="none"
+                aria-hidden="true"
+              >
                 <path
                   d="M15 5L5 15M5 5L15 15"
                   stroke="currentColor"
@@ -157,8 +176,9 @@
 </template>
 
 <script>
-import { ref, computed } from "vue";
+import { ref, computed, toRef } from "vue";
 import { useI18n } from "../composables/useI18n";
+import { useFocusTrap, nextModalId } from "../composables/useFocusTrap";
 
 export default {
   name: "TasksModal",
@@ -189,6 +209,12 @@ export default {
     const close = () => {
       emit("close");
     };
+
+    // Same dialog behaviour as BaseModal (Esc, focus trap, focus restore),
+    // kept on the existing markup so task features stay untouched.
+    const containerRef = ref(null);
+    const titleId = nextModalId("tasks-title");
+    useFocusTrap(toRef(props, "isOpen"), containerRef, close);
 
     const handleAddTask = () => {
       if (newTask.value.title.trim() && newTask.value.dueDate) {
@@ -278,6 +304,8 @@ export default {
       newTask,
       sortedTasks,
       close,
+      containerRef,
+      titleId,
       handleAddTask,
       formatDueDate,
       getStatusClass,
@@ -343,6 +371,15 @@ export default {
   justify-content: center;
   border-radius: 6px;
   transition: all 0.2s ease;
+}
+
+.close-button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.modal-container:focus {
+  outline: none;
 }
 
 .close-button:hover {

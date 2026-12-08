@@ -1,66 +1,58 @@
 <template>
   <div class="backlog">
     <div class="page-header">
-      <h2>Backlog Management</h2>
-      <p>Track and resolve inventory shortages</p>
+      <h2>{{ t("backlog.title") }}</h2>
+      <p>{{ t("backlog.description") }}</p>
     </div>
 
-    <div v-if="loading" class="loading">Loading backlog...</div>
-    <div v-else-if="error" class="error">{{ error }}</div>
-    <div v-else>
+    <LoadError v-if="error" @retry="loadBacklog" />
+    <div v-else-if="loading && !loaded" class="loading">
+      {{ t("common.loading") }}
+    </div>
+    <!-- On reloads keep the content mounted and only dim it -->
+    <div v-else :class="{ 'is-busy': loading }" :aria-busy="loading">
       <div class="stats-grid">
         <div class="stat-card danger">
-          <div class="stat-label">High Priority</div>
+          <div class="stat-label">{{ t("backlog.highPriority") }}</div>
           <div class="stat-value">
             {{ getBacklogByPriority("high").length }}
           </div>
         </div>
         <div class="stat-card warning">
-          <div class="stat-label">Medium Priority</div>
+          <div class="stat-label">{{ t("backlog.mediumPriority") }}</div>
           <div class="stat-value">
             {{ getBacklogByPriority("medium").length }}
           </div>
         </div>
         <div class="stat-card info">
-          <div class="stat-label">Low Priority</div>
+          <div class="stat-label">{{ t("backlog.lowPriority") }}</div>
           <div class="stat-value">{{ getBacklogByPriority("low").length }}</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">Total Backlog Items</div>
+          <div class="stat-label">{{ t("backlog.totalItems") }}</div>
           <div class="stat-value">{{ backlogItems.length }}</div>
         </div>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <h3 class="card-title">Backlog Items</h3>
+          <h3 class="card-title">{{ t("backlog.itemsTitle") }}</h3>
         </div>
-        <div
-          v-if="backlogItems.length === 0"
-          style="padding: 3rem; text-align: center"
-        >
-          <p
-            style="
-              font-size: 1.125rem;
-              color: var(--color-emerald-strong);
-              font-weight: 600;
-            "
-          >
-            ✓ No backlog items - all orders can be fulfilled!
-          </p>
+        <div v-if="backlogItems.length === 0" class="empty-state">
+          <p>{{ t("backlog.empty") }}</p>
         </div>
         <div v-else class="table-container">
           <table>
             <thead>
               <tr>
-                <th>Order ID</th>
-                <th>SKU</th>
-                <th>Item Name</th>
-                <th>Quantity Needed</th>
-                <th>Quantity Available</th>
-                <th>Shortage</th>
-                <th>Days Delayed</th>
-                <th>Priority</th>
+                <th>{{ t("backlog.table.orderId") }}</th>
+                <th>{{ t("backlog.table.sku") }}</th>
+                <th>{{ t("backlog.table.itemName") }}</th>
+                <th>{{ t("backlog.table.quantityNeeded") }}</th>
+                <th>{{ t("backlog.table.quantityAvailable") }}</th>
+                <th>{{ t("backlog.table.shortage") }}</th>
+                <th>{{ t("backlog.table.daysDelayed") }}</th>
+                <th>{{ t("backlog.table.priority") }}</th>
               </tr>
             </thead>
             <tbody>
@@ -71,27 +63,30 @@
                 <td>
                   <strong>{{ item.item_sku }}</strong>
                 </td>
-                <td>{{ item.item_name }}</td>
+                <td>{{ translateProductName(item.item_name) }}</td>
                 <td>{{ item.quantity_needed }}</td>
                 <td>{{ item.quantity_available }}</td>
                 <td>
                   <span class="badge danger">
-                    {{ item.quantity_needed - item.quantity_available }} units
-                    short
+                    {{
+                      t("backlog.unitsShort", {
+                        count: item.quantity_needed - item.quantity_available,
+                      })
+                    }}
                   </span>
                 </td>
                 <td>
                   <span
-                    :style="{
-                      color: item.days_delayed > 7 ? '#ef4444' : '#f59e0b',
-                    }"
+                    :class="
+                      item.days_delayed > 7 ? 'delay-severe' : 'delay-moderate'
+                    "
                   >
-                    {{ item.days_delayed }} days
+                    {{ t("backlog.daysCount", { count: item.days_delayed }) }}
                   </span>
                 </td>
                 <td>
                   <span :class="['badge', item.priority]">
-                    {{ item.priority }}
+                    {{ t(`priority.${item.priority}`) }}
                   </span>
                 </td>
               </tr>
@@ -106,13 +101,21 @@
 <script>
 import { ref, onMounted, watch, computed } from "vue";
 import { api } from "../api";
+import LoadError from "../components/LoadError.vue";
 import { useFilters } from "../composables/useFilters";
+import { useLatestRequest } from "../composables/useLatestRequest";
+import { useI18n } from "../composables/useI18n";
 
 export default {
   name: "Backlog",
+  components: { LoadError },
   setup() {
+    const { t, translateProductName } = useI18n();
     const loading = ref(true);
     const error = ref(null);
+    // True once a load has succeeded; later reloads keep the content visible
+    const loaded = ref(false);
+    const latest = useLatestRequest();
     const allBacklogItems = ref([]);
     const inventoryItems = ref([]);
 
@@ -135,8 +138,10 @@ export default {
     });
 
     const loadBacklog = async () => {
+      const isLatest = latest.next();
       try {
         loading.value = true;
+        error.value = null;
         const filters = getCurrentFilters();
 
         const [backlogData, inventoryData] = await Promise.all([
@@ -147,12 +152,17 @@ export default {
           }),
         ]);
 
+        // Drop responses from superseded requests (rapid filter changes)
+        if (!isLatest()) return;
         allBacklogItems.value = backlogData;
         inventoryItems.value = inventoryData;
+        loaded.value = true;
       } catch (err) {
-        error.value = "Failed to load backlog: " + err.message;
+        if (!isLatest()) return;
+        console.error(err);
+        error.value = t("common.loadFailed");
       } finally {
-        loading.value = false;
+        if (isLatest()) loading.value = false;
       }
     };
 
@@ -168,11 +178,41 @@ export default {
     onMounted(loadBacklog);
 
     return {
+      t,
+      translateProductName,
+      loadBacklog,
       loading,
       error,
+      loaded,
       backlogItems,
       getBacklogByPriority,
     };
   },
 };
 </script>
+
+<style scoped>
+.empty-state {
+  padding: 3rem;
+  text-align: center;
+}
+
+.empty-state p {
+  font-size: 1.125rem;
+  color: var(--color-emerald-strong);
+  font-weight: 600;
+}
+
+.delay-severe {
+  color: var(--color-danger-strong);
+}
+
+.delay-moderate {
+  color: var(--color-amber-strong);
+}
+
+.is-busy {
+  opacity: 0.6;
+  transition: opacity 0.15s ease;
+}
+</style>

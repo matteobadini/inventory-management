@@ -2,13 +2,33 @@
   <Teleport to="body">
     <Transition name="modal">
       <div v-if="isOpen" class="modal-overlay" @click="close">
-        <div class="modal-container" :class="`size-${size}`" @click.stop>
+        <div
+          ref="containerRef"
+          class="modal-container"
+          :class="`size-${size}`"
+          role="dialog"
+          aria-modal="true"
+          :aria-labelledby="titleId"
+          tabindex="-1"
+          @click.stop
+        >
           <div class="modal-header">
-            <h3 class="modal-title">
+            <h3 :id="titleId" class="modal-title">
               <slot name="header">{{ title }}</slot>
             </h3>
-            <button class="close-button" @click="close">
-              <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <button
+              class="close-button"
+              type="button"
+              :aria-label="t('common.close')"
+              @click="close"
+            >
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 20 20"
+                fill="none"
+                aria-hidden="true"
+              >
                 <path
                   d="M15 5L5 15M5 5L15 15"
                   stroke="currentColor"
@@ -34,7 +54,11 @@
 </template>
 
 <script setup>
-defineProps({
+import { ref, toRef } from "vue";
+import { useI18n } from "../composables/useI18n";
+import { useFocusTrap, nextModalId } from "../composables/useFocusTrap";
+
+const props = defineProps({
   isOpen: {
     type: Boolean,
     default: false,
@@ -53,9 +77,15 @@ defineProps({
 
 const emit = defineEmits(["close"]);
 
+const { t } = useI18n();
+const containerRef = ref(null);
+const titleId = nextModalId();
+
 const close = () => {
   emit("close");
 };
+
+useFocusTrap(toRef(props, "isOpen"), containerRef, close);
 </script>
 
 <style scoped>
@@ -115,6 +145,15 @@ const close = () => {
   justify-content: center;
   border-radius: 6px;
   transition: all 0.15s ease;
+}
+
+.close-button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.modal-container:focus {
+  outline: none;
 }
 
 .close-button:hover {

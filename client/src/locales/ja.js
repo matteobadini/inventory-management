@@ -231,6 +231,55 @@ export default {
     },
   },
 
+  // Backlog
+  backlog: {
+    title: "バックログ管理",
+    description: "在庫不足の追跡と解消",
+    totalItems: "バックログ品目の合計",
+    highPriority: "優先度: 高",
+    mediumPriority: "優先度: 中",
+    lowPriority: "優先度: 低",
+    itemsTitle: "バックログ品目",
+    empty: "バックログ品目はありません - すべての注文を出荷できます。",
+    table: {
+      orderId: "注文ID",
+      sku: "SKU",
+      itemName: "品目名",
+      quantityNeeded: "必要数量",
+      quantityAvailable: "利用可能数量",
+      shortage: "不足数",
+      daysDelayed: "遅延日数",
+      priority: "優先度",
+    },
+    unitsShort: "{count}個不足",
+    daysCount: "{count}日",
+  },
+
+  // Reports
+  reports: {
+    title: "パフォーマンスレポート",
+    description: "四半期ごとの業績指標と月次トレンドを表示",
+    quarterlyPerformance: "四半期別パフォーマンス",
+    monthlyRevenueTrend: "月次売上推移",
+    monthlyRevenueChartLabel: "月別売上の棒グラフ",
+    monthOverMonth: "前月比分析",
+    quarter: "四半期",
+    totalOrders: "総注文数",
+    totalRevenue: "総売上",
+    avgOrderValue: "平均注文額",
+    fulfillmentRate: "履行率",
+    month: "月",
+    orders: "注文数",
+    revenue: "売上",
+    change: "増減",
+    growthRate: "成長率",
+    notApplicable: "該当なし",
+    totalRevenueYtd: "総売上（年初来）",
+    avgMonthlyRevenue: "月平均売上",
+    totalOrdersYtd: "総注文数（年初来）",
+    bestQuarter: "最高業績の四半期",
+  },
+
   // Filters
   filters: {
     timePeriod: "期間",

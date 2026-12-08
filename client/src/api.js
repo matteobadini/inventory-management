@@ -2,6 +2,16 @@ import axios from "axios";
 
 const API_BASE_URL = "http://localhost:8001/api";
 
+// Query params for endpoints filtered like /orders; "all" means no filter
+const orderFilterParams = (filters) => {
+  const params = new URLSearchParams();
+  for (const key of ["warehouse", "category", "status", "month"]) {
+    if (filters[key] && filters[key] !== "all")
+      params.append(key, filters[key]);
+  }
+  return params;
+};
+
 export const api = {
   async getInventory(filters = {}) {
     const params = new URLSearchParams();
@@ -145,13 +155,20 @@ export const api = {
     return response.data;
   },
 
-  async getQuarterlyReports() {
-    const response = await axios.get(`${API_BASE_URL}/reports/quarterly`);
+  // Report endpoints take the same order filters as /orders (period = month or quarter)
+  async getQuarterlyReports(filters = {}) {
+    const params = orderFilterParams(filters);
+    const response = await axios.get(
+      `${API_BASE_URL}/reports/quarterly?${params.toString()}`,
+    );
     return response.data;
   },
 
-  async getMonthlyTrends() {
-    const response = await axios.get(`${API_BASE_URL}/reports/monthly-trends`);
+  async getMonthlyTrends(filters = {}) {
+    const params = orderFilterParams(filters);
+    const response = await axios.get(
+      `${API_BASE_URL}/reports/monthly-trends?${params.toString()}`,
+    );
     return response.data;
   },
 

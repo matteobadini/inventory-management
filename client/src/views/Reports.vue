@@ -1,8 +1,8 @@
 <template>
   <div class="reports">
     <div class="page-header">
-      <h2>Performance Reports</h2>
-      <p>View quarterly performance metrics and monthly trends</p>
+      <h2>{{ t("reports.title") }}</h2>
+      <p>{{ t("reports.description") }}</p>
     </div>
 
     <LoadError v-if="error" @retry="loadData" />
@@ -14,17 +14,17 @@
       <!-- Quarterly Performance -->
       <div class="card">
         <div class="card-header">
-          <h3 class="card-title">Quarterly Performance</h3>
+          <h3 class="card-title">{{ t("reports.quarterlyPerformance") }}</h3>
         </div>
         <div class="table-container">
           <table class="reports-table">
             <thead>
               <tr>
-                <th>Quarter</th>
-                <th>Total Orders</th>
-                <th>Total Revenue</th>
-                <th>Avg Order Value</th>
-                <th>Fulfillment Rate</th>
+                <th>{{ t("reports.quarter") }}</th>
+                <th>{{ t("reports.totalOrders") }}</th>
+                <th>{{ t("reports.totalRevenue") }}</th>
+                <th>{{ t("reports.avgOrderValue") }}</th>
+                <th>{{ t("reports.fulfillmentRate") }}</th>
               </tr>
             </thead>
             <tbody>
@@ -49,42 +49,52 @@
       <!-- Monthly Trends Chart -->
       <div class="card">
         <div class="card-header">
-          <h3 class="card-title">Monthly Revenue Trend</h3>
+          <h3 class="card-title">{{ t("reports.monthlyRevenueTrend") }}</h3>
         </div>
         <div class="chart-container">
-          <div class="bar-chart">
-            <div
+          <!-- List semantics give each bar accessible text (month + revenue) -->
+          <ul
+            class="bar-chart"
+            :aria-label="t('reports.monthlyRevenueChartLabel')"
+          >
+            <li
               v-for="month in monthlyData"
               :key="month.month"
               class="bar-wrapper"
             >
-              <div class="bar-container">
+              <!-- aria-label on a plain <li> is not reliably announced; use hidden text -->
+              <span class="sr-only">
+                {{ formatMonth(month.month) }}: {{ formatCurrency(month.revenue) }}
+              </span>
+              <div class="bar-container" aria-hidden="true">
                 <div
                   class="bar"
                   :style="{ height: getBarHeight(month.revenue) + 'px' }"
                   :title="formatCurrency(month.revenue)"
                 ></div>
               </div>
-              <div class="bar-label">{{ formatMonth(month.month) }}</div>
-            </div>
-          </div>
+              <div class="bar-label" aria-hidden="true">
+                {{ formatMonth(month.month) }}
+              </div>
+            </li>
+          </ul>
         </div>
       </div>
 
       <!-- Month-over-Month Comparison -->
       <div class="card">
         <div class="card-header">
-          <h3 class="card-title">Month-over-Month Analysis</h3>
+          <h3 class="card-title">{{ t("reports.monthOverMonth") }}</h3>
         </div>
         <div class="table-container">
           <table class="reports-table">
             <thead>
               <tr>
-                <th>Month</th>
-                <th>Orders</th>
-                <th>Revenue</th>
-                <th>Change</th>
-                <th>Growth Rate</th>
+                <th>{{ t("reports.month") }}</th>
+                <th>{{ t("reports.orders") }}</th>
+                <th>{{ t("reports.revenue") }}</th>
+                <th>{{ t("reports.change") }}</th>
+                <th>{{ t("reports.growthRate") }}</th>
               </tr>
             </thead>
             <tbody>
@@ -141,19 +151,19 @@
       <!-- Summary Stats -->
       <div class="stats-grid">
         <div class="stat-card">
-          <div class="stat-label">Total Revenue (YTD)</div>
+          <div class="stat-label">{{ t("reports.totalRevenueYtd") }}</div>
           <div class="stat-value">{{ formatCurrency(totalRevenue) }}</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">Avg Monthly Revenue</div>
+          <div class="stat-label">{{ t("reports.avgMonthlyRevenue") }}</div>
           <div class="stat-value">{{ formatCurrency(avgMonthlyRevenue) }}</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">Total Orders (YTD)</div>
+          <div class="stat-label">{{ t("reports.totalOrdersYtd") }}</div>
           <div class="stat-value">{{ totalOrders }}</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">Best Performing Quarter</div>
+          <div class="stat-label">{{ t("reports.bestQuarter") }}</div>
           <div class="stat-value">{{ bestQuarter }}</div>
         </div>
       </div>
@@ -162,18 +172,41 @@
 </template>
 
 <script>
-import { ref, onMounted } from "vue";
+import { ref, computed, onMounted, watch } from "vue";
 import { api } from "../api";
 import LoadError from "../components/LoadError.vue";
+import { useFilters } from "../composables/useFilters";
 import { useLatestRequest } from "../composables/useLatestRequest";
 import { useI18n } from "../composables/useI18n";
 import { formatCurrency as formatCurrencyUtil } from "../utils/currency";
+
+const MONTH_KEYS = [
+  "jan",
+  "feb",
+  "mar",
+  "apr",
+  "may",
+  "jun",
+  "jul",
+  "aug",
+  "sep",
+  "oct",
+  "nov",
+  "dec",
+];
 
 export default {
   name: "Reports",
   components: { LoadError },
   setup() {
     const { t, currentCurrency } = useI18n();
+    const {
+      selectedPeriod,
+      selectedLocation,
+      selectedCategory,
+      selectedStatus,
+      getCurrentFilters,
+    } = useFilters();
 
     const loading = ref(true);
     const error = ref(null);
@@ -182,10 +215,6 @@ export default {
     const latest = useLatestRequest();
     const quarterlyData = ref([]);
     const monthlyData = ref([]);
-    const totalRevenue = ref(0);
-    const avgMonthlyRevenue = ref(0);
-    const totalOrders = ref(0);
-    const bestQuarter = ref("");
 
     // Money output follows the selected currency (USD/JPY)
     const formatCurrency = (value) => {
@@ -198,16 +227,15 @@ export default {
         loading.value = true;
         error.value = null;
 
+        const filters = getCurrentFilters();
         // Independent endpoints: fetch in parallel
         const [quarterly, monthly] = await Promise.all([
-          api.getQuarterlyReports(),
-          api.getMonthlyTrends(),
+          api.getQuarterlyReports(filters),
+          api.getMonthlyTrends(filters),
         ]);
         if (!isLatest()) return;
         quarterlyData.value = quarterly;
         monthlyData.value = monthly;
-
-        calculateSummaryStats();
         loaded.value = true;
       } catch (err) {
         if (!isLatest()) return;
@@ -219,79 +247,52 @@ export default {
       }
     };
 
-    const calculateSummaryStats = () => {
-      // Calculate total revenue
-      let total = 0;
-      for (let i = 0; i < monthlyData.value.length; i++) {
-        total = total + monthlyData.value[i].revenue;
-      }
-      totalRevenue.value = total;
+    const totalRevenue = computed(() =>
+      monthlyData.value.reduce((sum, m) => sum + m.revenue, 0),
+    );
 
-      // Calculate average monthly revenue
-      if (monthlyData.value.length > 0) {
-        avgMonthlyRevenue.value = total / monthlyData.value.length;
-      } else {
-        avgMonthlyRevenue.value = 0;
-      }
+    const avgMonthlyRevenue = computed(() =>
+      monthlyData.value.length > 0
+        ? totalRevenue.value / monthlyData.value.length
+        : 0,
+    );
 
-      // Calculate total orders
-      let orders = 0;
-      for (let i = 0; i < monthlyData.value.length; i++) {
-        orders = orders + monthlyData.value[i].order_count;
-      }
-      totalOrders.value = orders;
+    const totalOrders = computed(() =>
+      monthlyData.value.reduce((sum, m) => sum + m.order_count, 0),
+    );
 
-      // Find best quarter
-      let bestQ = "";
-      let bestRevenue = 0;
-      for (let i = 0; i < quarterlyData.value.length; i++) {
-        if (quarterlyData.value[i].total_revenue > bestRevenue) {
-          bestRevenue = quarterlyData.value[i].total_revenue;
-          bestQ = quarterlyData.value[i].quarter;
+    // Quarter with the highest revenue; "-" when there is no data
+    const bestQuarter = computed(() => {
+      let best = null;
+      for (const q of quarterlyData.value) {
+        if (
+          q.total_revenue > 0 &&
+          (!best || q.total_revenue > best.total_revenue)
+        ) {
+          best = q;
         }
       }
-      bestQuarter.value = bestQ;
-    };
+      return best ? best.quarter : "-";
+    });
 
+    // Scale reference for the bars, computed once per data change
+    const maxRevenue = computed(() =>
+      monthlyData.value.reduce((max, m) => Math.max(max, m.revenue), 0),
+    );
+
+    // "YYYY-MM" -> localized "<Mon> <YYYY>". Split manually: new Date("YYYY-MM")
+    // parses as UTC and can roll back a month in negative-offset timezones.
     const formatMonth = (monthStr) => {
-      // Convert YYYY-MM to readable format
-      const parts = monthStr.split("-");
-      const year = parts[0];
-      const month = parts[1];
-
-      const monthNames = [
-        "Jan",
-        "Feb",
-        "Mar",
-        "Apr",
-        "May",
-        "Jun",
-        "Jul",
-        "Aug",
-        "Sep",
-        "Oct",
-        "Nov",
-        "Dec",
-      ];
-      const monthIndex = parseInt(month) - 1;
-
-      return monthNames[monthIndex] + " " + year;
+      const parts = typeof monthStr === "string" ? monthStr.split("-") : [];
+      const monthIndex = parseInt(parts[1], 10) - 1;
+      if (parts.length !== 2 || !MONTH_KEYS[monthIndex]) return monthStr;
+      return t("months." + MONTH_KEYS[monthIndex]) + " " + parts[0];
     };
 
+    // Bar height in px (max 200px, matches .bar-container)
     const getBarHeight = (revenue) => {
-      // Calculate bar height (max height 200px)
-      let maxRevenue = 0;
-      for (let i = 0; i < monthlyData.value.length; i++) {
-        if (monthlyData.value[i].revenue > maxRevenue) {
-          maxRevenue = monthlyData.value[i].revenue;
-        }
-      }
-
-      if (maxRevenue === 0) {
-        return 0;
-      }
-
-      return (revenue / maxRevenue) * 200;
+      if (maxRevenue.value === 0) return 0;
+      return (revenue / maxRevenue.value) * 200;
     };
 
     const getFulfillmentClass = (rate) => {
@@ -329,7 +330,7 @@ export default {
 
     const getGrowthRate = (current, previous) => {
       if (previous === 0) {
-        return "N/A";
+        return t("reports.notApplicable");
       }
 
       const rate = ((current - previous) / previous) * 100;
@@ -341,6 +342,11 @@ export default {
     onMounted(() => {
       loadData();
     });
+
+    watch(
+      [selectedPeriod, selectedLocation, selectedCategory, selectedStatus],
+      () => loadData(),
+    );
 
     return {
       loadData,
@@ -419,6 +425,9 @@ export default {
 }
 
 .bar-chart {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
   align-items: flex-end;
   justify-content: space-around;
@@ -443,18 +452,16 @@ export default {
 
 .bar {
   width: 100%;
-  background: linear-gradient(to top, #3b82f6, #60a5fa);
+  background: linear-gradient(to top, var(--color-accent), var(--color-accent));
   border-radius: 4px 4px 0 0;
-  transition: all 0.3s;
-  cursor: pointer;
+  transition: opacity 0.3s;
 }
 
 .bar:hover {
-  background: linear-gradient(to top, #2563eb, #3b82f6);
+  opacity: 0.8;
 }
 
 .bar-label {
-  margin-top: 0.5rem;
   font-size: 0.75rem;
   color: var(--color-text-muted);
   text-align: center;
@@ -475,7 +482,7 @@ export default {
   border-radius: 12px;
   padding: 1.5rem;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-  border-left: 4px solid #3b82f6;
+  border-left: 4px solid var(--color-accent);
 }
 
 .stat-label {
@@ -528,12 +535,16 @@ export default {
   color: var(--color-text-muted);
 }
 
-.error {
-  background: var(--color-danger-soft-2);
-  color: var(--color-danger-text);
-  padding: 1rem;
-  border-radius: 8px;
-  margin: 1rem 0;
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .is-busy {
