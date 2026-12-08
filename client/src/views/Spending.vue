@@ -240,7 +240,7 @@
                   </td>
                   <td class="transaction-vendor">{{ transaction.vendor }}</td>
                   <td class="transaction-date">
-                    {{ formatDateShort(transaction.date) }}
+                    {{ formatDate(transaction.date, { style: "numeric" }) }}
                   </td>
                   <td class="transaction-amount text-right">
                     {{ formatCurrency(transaction.amount) }}
@@ -266,6 +266,7 @@ import { ref, onMounted, watch, computed } from "vue";
 import { api } from "../api";
 import { useFilters } from "../composables/useFilters";
 import { useI18n } from "../composables/useI18n";
+import { formatDate } from "../utils/date";
 import {
   formatCurrency as formatCurrencyUtil,
   convertAmount,
@@ -534,21 +535,6 @@ export default {
       return (value / maxValue) * 100;
     };
 
-    const formatDate = (dateString) => {
-      return new Date(dateString).toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-      });
-    };
-
-    const formatDateShort = (dateString) => {
-      const date = new Date(dateString);
-      const month = (date.getMonth() + 1).toString().padStart(2, "0");
-      const day = date.getDate().toString().padStart(2, "0");
-      const year = date.getFullYear().toString().slice(-2);
-      return `${month}/${day}/${year}`;
-    };
-
     const translateMonth = (month) => {
       const monthMap = {
         Jan: t("months.jan"),
@@ -595,7 +581,7 @@ export default {
     const handleTransactionClick = (transaction) => {
       console.log("Transaction clicked:", transaction);
       alert(
-        `Transaction Details:\n\nID: ${transaction.id}\nDescription: ${transaction.description}\nVendor: ${transaction.vendor}\nDate: ${formatDateShort(transaction.date)}\nAmount: ${formatCurrency(transaction.amount)}`,
+        `Transaction Details:\n\nID: ${transaction.id}\nDescription: ${transaction.description}\nVendor: ${transaction.vendor}\nDate: ${formatDate(transaction.date, { style: "numeric" })}\nAmount: ${formatCurrency(transaction.amount)}`,
       );
     };
 
@@ -625,7 +611,6 @@ export default {
       getBarHeight,
       getRevenueBarHeight,
       formatDate,
-      formatDateShort,
       translateMonth,
       translateCategory,
       handleTransactionClick,

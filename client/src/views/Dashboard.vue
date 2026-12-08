@@ -485,6 +485,7 @@ import { ref, onMounted, computed, watch } from "vue";
 import { api } from "../api";
 import { useFilters } from "../composables/useFilters";
 import { useI18n } from "../composables/useI18n";
+import { formatDate } from "../utils/date";
 import { formatCurrency } from "../utils/currency";
 import ProductDetailModal from "../components/ProductDetailModal.vue";
 import BacklogDetailModal from "../components/BacklogDetailModal.vue";
@@ -894,18 +895,6 @@ export default {
       return priorityMap[priority] || priority;
     };
 
-    const formatDate = (dateString) => {
-      if (!dateString) return "-";
-      const { currentLocale } = useI18n();
-      const locale = currentLocale.value === "ja" ? "ja-JP" : "en-US";
-      const date = new Date(dateString);
-      return date.toLocaleDateString(locale, {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      });
-    };
-
     const showProductDetail = (product) => {
       selectedProduct.value = product;
       showProductModal.value = true;
@@ -951,6 +940,7 @@ export default {
     onMounted(loadData);
 
     return {
+      formatDate,
       t,
       loading,
       error,
@@ -974,7 +964,6 @@ export default {
       translateCategory,
       translateStockLevel,
       translatePriority,
-      formatDate,
       revenueGoal,
       revenueGoalDisplay,
       showProductModal,
