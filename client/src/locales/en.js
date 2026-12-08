@@ -345,6 +345,34 @@ export default {
     noTasks: "No tasks yet. Add your first task above!",
   },
 
+  // Purchase Order Modal
+  purchaseOrder: {
+    createTitle: "Create Purchase Order",
+    viewTitle: "Purchase Order Details",
+    sku: "SKU",
+    order: "Order",
+    needed: "Needed",
+    available: "Available",
+    units: "units",
+    supplier: "Supplier",
+    supplierPlaceholder: "Enter supplier name",
+    quantity: "Quantity",
+    unitCost: "Unit Cost (USD)",
+    expectedDelivery: "Expected Delivery",
+    notes: "Notes",
+    notesPlaceholder: "Optional notes",
+    total: "Total",
+    submit: "Create Purchase Order",
+    submitting: "Creating...",
+    loading: "Loading purchase order...",
+    loadError: "Failed to load purchase order",
+    createError: "Failed to create purchase order",
+    poNumber: "PO Number",
+    status: "Status",
+    createdDate: "Created",
+    noNotes: "None",
+  },
+
   // Language
   language: {
     english: "English",
