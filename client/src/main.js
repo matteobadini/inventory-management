@@ -1,6 +1,8 @@
 import { createApp } from "vue";
 import { createRouter, createWebHistory } from "vue-router";
 import App from "./App.vue";
+// Importing applies data-theme to <html> immediately, before mount (no flash)
+import "./composables/useTheme";
 import Dashboard from "./views/Dashboard.vue";
 import Inventory from "./views/Inventory.vue";
 import Orders from "./views/Orders.vue";

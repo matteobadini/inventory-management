@@ -288,10 +288,10 @@ export default {
 .filters-note {
   margin-bottom: 1.5rem;
   padding: 0.75rem 1rem;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  background: var(--color-surface-muted);
+  border: 1px solid var(--color-border);
   border-radius: 8px;
-  color: #64748b;
+  color: var(--color-text-muted);
   font-size: 0.875rem;
 }
 
@@ -309,18 +309,18 @@ export default {
 
 .budget-title {
   font-weight: 600;
-  color: #0f172a;
+  color: var(--color-text-strong);
 }
 
 .budget-value {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--color-text-strong);
 }
 
 .budget-slider {
   width: 100%;
-  accent-color: #0f172a;
+  accent-color: var(--color-text-strong);
 }
 
 .budget-range {
@@ -328,13 +328,14 @@ export default {
   justify-content: space-between;
   margin-top: 0.5rem;
   font-size: 0.813rem;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
 .primary-button {
   padding: 0.5rem 1.25rem;
-  background: #0f172a;
-  color: white;
+  /* inverts in dark mode so the button stays high-contrast */
+  background: var(--color-text-strong);
+  color: var(--color-surface);
   border: none;
   border-radius: 6px;
   font-size: 0.875rem;
@@ -344,11 +345,11 @@ export default {
 }
 
 .primary-button:hover:not(:disabled) {
-  background: #1e293b;
+  background: var(--color-text);
 }
 
 .primary-button:disabled {
-  background: #94a3b8;
+  background: var(--color-text-subtle);
   cursor: not-allowed;
 }
 
@@ -359,7 +360,7 @@ export default {
 .empty-state {
   padding: 2rem;
   text-align: center;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
 .message {
@@ -373,13 +374,13 @@ export default {
 }
 
 .success-message {
-  background: #d1fae5;
-  color: #065f46;
+  background: var(--color-success-soft);
+  color: var(--color-success-text);
 }
 
 .error-message {
-  background: #fecaca;
-  color: #991b1b;
+  background: var(--color-danger-soft);
+  color: var(--color-danger-text);
 }
 
 .message-link {

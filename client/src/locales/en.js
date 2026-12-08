@@ -375,6 +375,12 @@ export default {
     noNotes: "None",
   },
 
+  // Theme
+  theme: {
+    switchToDark: "Switch to dark mode",
+    switchToLight: "Switch to light mode",
+  },
+
   // Language
   language: {
     english: "English",
