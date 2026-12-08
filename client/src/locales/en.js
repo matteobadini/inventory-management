@@ -232,6 +232,55 @@ export default {
     },
   },
 
+  // Backlog
+  backlog: {
+    title: "Backlog Management",
+    description: "Track and resolve inventory shortages",
+    totalItems: "Total Backlog Items",
+    highPriority: "High Priority",
+    mediumPriority: "Medium Priority",
+    lowPriority: "Low Priority",
+    itemsTitle: "Backlog Items",
+    empty: "No backlog items - all orders can be fulfilled!",
+    table: {
+      orderId: "Order ID",
+      sku: "SKU",
+      itemName: "Item Name",
+      quantityNeeded: "Quantity Needed",
+      quantityAvailable: "Quantity Available",
+      shortage: "Shortage",
+      daysDelayed: "Days Delayed",
+      priority: "Priority",
+    },
+    unitsShort: "{count} units short",
+    daysCount: "{count} days",
+  },
+
+  // Reports
+  reports: {
+    title: "Performance Reports",
+    description: "View quarterly performance metrics and monthly trends",
+    quarterlyPerformance: "Quarterly Performance",
+    monthlyRevenueTrend: "Monthly Revenue Trend",
+    monthlyRevenueChartLabel: "Bar chart of revenue by month",
+    monthOverMonth: "Month-over-Month Analysis",
+    quarter: "Quarter",
+    totalOrders: "Total Orders",
+    totalRevenue: "Total Revenue",
+    avgOrderValue: "Avg Order Value",
+    fulfillmentRate: "Fulfillment Rate",
+    month: "Month",
+    orders: "Orders",
+    revenue: "Revenue",
+    change: "Change",
+    growthRate: "Growth Rate",
+    notApplicable: "N/A",
+    totalRevenueYtd: "Total Revenue (YTD)",
+    avgMonthlyRevenue: "Avg Monthly Revenue",
+    totalOrdersYtd: "Total Orders (YTD)",
+    bestQuarter: "Best Performing Quarter",
+  },
+
   // Filters
   filters: {
     timePeriod: "Time Period",
