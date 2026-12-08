@@ -60,7 +60,8 @@
           </div>
         </div>
         <div class="chart-container">
-          <div class="bar-chart">
+          <!-- Visual bars are hover-only; the hidden table below carries the values -->
+          <div class="bar-chart" aria-hidden="true">
             <div class="y-axis">
               <span>{{ formatAxisK(maxRevenueValue) }}</span>
               <span>{{ formatAxisK(Math.round(maxRevenueValue * 0.75)) }}</span>
@@ -80,18 +81,39 @@
                     :style="{
                       height: getRevenueBarHeight(month.revenue) + '%',
                     }"
-                    :title="`Revenue: ${formatCurrency(month.revenue)}`"
+                    :title="`${t('finance.revenueVsCosts.revenue')}: ${formatCurrency(month.revenue)}`"
                   ></div>
                   <div
                     class="cost-bar"
                     :style="{ height: getRevenueBarHeight(month.costs) + '%' }"
-                    :title="`Costs: ${formatCurrency(month.costs)}`"
+                    :title="`${t('finance.revenueVsCosts.costs')}: ${formatCurrency(month.costs)}`"
                   ></div>
                 </div>
                 <span class="bar-label">{{ translateMonth(month.month) }}</span>
               </div>
             </div>
           </div>
+          <table class="sr-only">
+            <caption>
+              {{
+                t("finance.revenueVsCosts.title")
+              }}
+            </caption>
+            <thead>
+              <tr>
+                <th>{{ t("reports.month") }}</th>
+                <th>{{ t("finance.revenueVsCosts.revenue") }}</th>
+                <th>{{ t("finance.revenueVsCosts.costs") }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="month in monthlyRevenue" :key="month.month">
+                <td>{{ translateMonth(month.month) }}</td>
+                <td>{{ formatCurrency(month.revenue) }}</td>
+                <td>{{ formatCurrency(month.costs) }}</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
 
@@ -149,25 +171,25 @@
                     aria-hidden="true"
                     class="bar-segment procurement"
                     :style="{ height: getBarHeight(month.procurement) + '%' }"
-                    :title="`Procurement: ${formatCurrency(month.procurement)}`"
+                    :title="`${t('finance.monthlyCostFlow.procurement')}: ${formatCurrency(month.procurement)}`"
                   ></span>
                   <span
                     aria-hidden="true"
                     class="bar-segment operational"
                     :style="{ height: getBarHeight(month.operational) + '%' }"
-                    :title="`Operational: ${formatCurrency(month.operational)}`"
+                    :title="`${t('finance.monthlyCostFlow.operational')}: ${formatCurrency(month.operational)}`"
                   ></span>
                   <span
                     aria-hidden="true"
                     class="bar-segment labor"
                     :style="{ height: getBarHeight(month.labor) + '%' }"
-                    :title="`Labor: ${formatCurrency(month.labor)}`"
+                    :title="`${t('finance.monthlyCostFlow.labor')}: ${formatCurrency(month.labor)}`"
                   ></span>
                   <span
                     aria-hidden="true"
                     class="bar-segment overhead"
                     :style="{ height: getBarHeight(month.overhead) + '%' }"
-                    :title="`Overhead: ${formatCurrency(month.overhead)}`"
+                    :title="`${t('finance.monthlyCostFlow.overhead')}: ${formatCurrency(month.overhead)}`"
                   ></span>
                 </button>
                 <span class="bar-label">{{ translateMonth(month.month) }}</span>
@@ -354,6 +376,20 @@ export default {
       return allMonthlySpending.value.filter((m) => m.month === selectedMonth);
     });
 
+    // "YYYY-MM" for a date value, or null when it is missing/invalid.
+    // new Date(x).toISOString() throws a RangeError on invalid dates, which
+    // blanked the page; records without a usable date are skipped instead.
+    // ISO-style strings are sliced directly (as the backend does) so a
+    // date-only value is not shifted by timezone conversion.
+    const toMonthKey = (value) => {
+      if (typeof value === "string" && /^\d{4}-\d{2}/.test(value)) {
+        return value.slice(0, 7);
+      }
+      if (!value) return null;
+      const date = new Date(value);
+      return isNaN(date.getTime()) ? null : date.toISOString().slice(0, 7);
+    };
+
     const categorySpending = computed(() => {
       return allCategorySpending.value;
     });
@@ -363,10 +399,9 @@ export default {
         return allTransactions.value;
       }
       // Filter transactions by selected month
-      return allTransactions.value.filter((t) => {
-        const transactionMonth = new Date(t.date).toISOString().slice(0, 7);
-        return transactionMonth === selectedPeriod.value;
-      });
+      return allTransactions.value.filter(
+        (tx) => toMonthKey(tx.date) === selectedPeriod.value,
+      );
     });
 
     const summary = computed(() => {
@@ -404,10 +439,9 @@ export default {
       }
 
       // Filter orders by selected month
-      return allOrders.value.filter((order) => {
-        const orderMonth = new Date(order.order_date).toISOString().slice(0, 7);
-        return orderMonth === selectedPeriod.value;
-      });
+      return allOrders.value.filter(
+        (order) => toMonthKey(order.order_date) === selectedPeriod.value,
+      );
     });
 
     // Revenue metrics from filtered orders
@@ -620,7 +654,7 @@ export default {
     const handleTransactionClick = (transaction) => {
       console.log("Transaction clicked:", transaction);
       alert(
-        `Transaction Details:\n\nID: ${transaction.id}\nDescription: ${transaction.description}\nVendor: ${transaction.vendor}\nDate: ${formatDate(transaction.date, { style: "numeric" })}\nAmount: ${formatCurrency(transaction.amount)}`,
+        `${t("finance.transactions.details")}:\n\n${t("finance.transactions.id")}: ${transaction.id}\n${t("finance.transactions.description")}: ${transaction.description}\n${t("finance.transactions.vendor")}: ${transaction.vendor}\n${t("finance.transactions.date")}: ${formatDate(transaction.date, { style: "numeric" })}\n${t("finance.transactions.amount")}: ${formatCurrency(transaction.amount)}`,
       );
     };
 
@@ -696,7 +730,8 @@ export default {
 
 .chart-legend {
   display: flex;
-  gap: 1.5rem;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
   font-size: 0.875rem;
 }
 
@@ -734,7 +769,7 @@ export default {
 
 .stats-grid-finance {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
   gap: 1.5rem;
   margin-bottom: 2rem;
 }
@@ -761,12 +796,14 @@ export default {
   display: flex;
   flex-direction: column;
   align-items: center;
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 0;
   height: 100%;
 }
 
 .revenue-bars {
   width: 100%;
+  min-width: 0;
   max-width: 80px;
   display: flex;
   gap: 6px;
@@ -800,6 +837,19 @@ export default {
   transform: scaleY(1.05);
 }
 
+/* Visually hidden but available to assistive technology */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .chart-container {
   padding: 1.5rem 0;
 }
@@ -810,18 +860,29 @@ export default {
   height: 350px;
 }
 
+@media (max-width: 600px) {
+  .bar-chart {
+    gap: 0.5rem;
+  }
+
+  .revenue-bars {
+    gap: 2px;
+  }
+}
+
 .y-axis {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   padding-right: 1rem;
   font-size: 0.75rem;
-  color: var(--color-text-subtle);
+  color: var(--color-text-muted);
   border-right: 1px solid var(--color-border);
 }
 
 .chart-area {
   flex: 1;
+  min-width: 0;
   display: flex;
   align-items: flex-end;
   justify-content: space-around;
@@ -832,7 +893,8 @@ export default {
   display: flex;
   flex-direction: column;
   align-items: center;
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 0;
   height: 100%;
 }
 
@@ -902,7 +964,7 @@ export default {
 
 .two-column-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 450px), 1fr));
   gap: 1.75rem;
 }
 

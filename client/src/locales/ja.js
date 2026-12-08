@@ -7,6 +7,7 @@ export default {
     finance: "財務",
     demandForecast: "需要予測",
     restocking: "補充発注",
+    reports: "レポート",
     companyName: "触媒コンポーネンツ",
     subtitle: "在庫管理システム",
   },
@@ -57,6 +58,24 @@ export default {
       priority: "優先度",
       unitsShort: "単位不足",
       days: "日",
+      actions: "操作",
+      createPo: "発注書を作成",
+      viewPo: "発注書を表示",
+    },
+    orderStatusChart: {
+      label: "注文ステータスの内訳。{summary}",
+    },
+    productDetail: {
+      title: "製品の詳細",
+      currentStock: "現在の在庫",
+      firstOrderDate: "初回注文日",
+    },
+    backlogDetail: {
+      title: "在庫不足の詳細",
+      priorityBadge: "優先度: {priority}",
+      shortageAmount: "不足数量",
+      itemSku: "品目SKU",
+      expectedDate: "入荷予定日",
     },
     topProducts: {
       title: "収益別トップ製品",
@@ -80,6 +99,7 @@ export default {
     stockLevels: "在庫レベル",
     skus: "SKU",
     searchPlaceholder: "品目名で検索...",
+    searchLabel: "品目名で在庫を検索",
     clearSearch: "検索をクリア",
     exportCsv: "CSVエクスポート",
     exportCsvTitle: "表示中の品目をCSVファイルとしてダウンロード",
@@ -87,6 +107,14 @@ export default {
     totalValue: "総価値",
     lowStockItems: "在庫僅少品目",
     warehouses: "倉庫",
+    detail: {
+      title: "在庫品目の詳細",
+      skuLabel: "SKU: {sku}",
+      stockLevel: "在庫レベル",
+      vsReorderPoint: "発注点との比較",
+      unitsRemaining: "発注点までの残数",
+      unknown: "不明",
+    },
     table: {
       sku: "SKU",
       itemName: "品目名",
@@ -207,6 +235,11 @@ export default {
       vendor: "ベンダー",
       date: "日付",
       amount: "金額",
+      details: "取引の詳細",
+    },
+    costDetail: {
+      title: "{month}のコスト内訳",
+      percentOfTotal: "全体の{percent}%",
     },
   },
 
@@ -422,6 +455,14 @@ export default {
     status: "ステータス",
     createdDate: "作成日",
     noNotes: "なし",
+    statuses: {
+      pending: "保留中",
+      draft: "下書き",
+      delivered: "配達済み",
+      received: "受領済み",
+      completed: "完了",
+      cancelled: "キャンセル済み",
+    },
   },
 
   // Theme
@@ -453,6 +494,8 @@ export default {
     filter: "フィルター",
     export: "エクスポート",
     items: "件",
+    unitsCount: "{count}個",
+    notAvailable: "該当なし",
   },
 
   // Product Names
@@ -514,5 +557,10 @@ export default {
     "Premier Industries": "プレミア工業",
     "Stellar Components Ltd": "ステラコンポーネンツ",
     "Dynamic Systems Ltd": "ダイナミックシステムズ",
+  },
+
+  // Accessible names for icon-only controls
+  a11y: {
+    resetFilters: "すべてのフィルターをリセット",
   },
 };

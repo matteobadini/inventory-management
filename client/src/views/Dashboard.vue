@@ -148,7 +148,16 @@
             <div class="order-health-container">
               <!-- Left: Donut Chart -->
               <div class="order-health-chart">
-                <svg viewBox="0 0 200 200" class="donut-svg-compact">
+                <svg
+                  viewBox="0 0 200 200"
+                  class="donut-svg-compact"
+                  role="img"
+                  :aria-label="
+                    t('dashboard.orderStatusChart.label', {
+                      summary: donutSummary,
+                    })
+                  "
+                >
                   <circle
                     cx="100"
                     cy="100"
@@ -188,21 +197,18 @@
                   </text>
                 </svg>
                 <div class="donut-legend-compact">
-                  <div class="legend-item-compact">
-                    <span class="legend-dot" style="background: #10b981"></span
-                    >{{ t("status.delivered") }}
-                  </div>
-                  <div class="legend-item-compact">
-                    <span class="legend-dot" style="background: #3b82f6"></span
-                    >{{ t("status.shipped") }}
-                  </div>
-                  <div class="legend-item-compact">
-                    <span class="legend-dot" style="background: #f59e0b"></span
-                    >{{ t("status.processing") }}
-                  </div>
-                  <div class="legend-item-compact">
-                    <span class="legend-dot" style="background: #ef4444"></span
-                    >{{ t("status.backordered") }}
+                  <!-- Counts in the legend double as the text alternative to the arcs -->
+                  <div
+                    v-for="segment in donutSegments"
+                    :key="segment.status"
+                    class="legend-item-compact"
+                  >
+                    <span
+                      class="legend-dot"
+                      :style="{ background: donutColors[segment.status] }"
+                    ></span
+                    >{{ t(`status.${segment.status}`) }}:
+                    {{ statusData[segment.status] }}
                   </div>
                 </div>
               </div>
@@ -345,7 +351,7 @@
                   <th>{{ t("dashboard.inventoryShortages.shortage") }}</th>
                   <th>{{ t("dashboard.inventoryShortages.daysDelayed") }}</th>
                   <th>{{ t("dashboard.inventoryShortages.priority") }}</th>
-                  <th>Actions</th>
+                  <th>{{ t("dashboard.inventoryShortages.actions") }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -401,14 +407,14 @@
                       @click.stop="openPOModal(item)"
                       class="po-button create"
                     >
-                      Create PO
+                      {{ t("dashboard.inventoryShortages.createPo") }}
                     </button>
                     <button
                       v-else
                       @click.stop="viewPO(item)"
                       class="po-button view"
                     >
-                      View PO
+                      {{ t("dashboard.inventoryShortages.viewPo") }}
                     </button>
                   </td>
                 </tr>
@@ -889,6 +895,16 @@ export default {
       );
     });
 
+    // Plain-text summary of the donut for screen readers ("Delivered: 12, ...")
+    const donutSummary = computed(() =>
+      donutSegments.value
+        .map(
+          (segment) =>
+            `${t(`status.${segment.status}`)}: ${statusData.value[segment.status]}`,
+        )
+        .join(", "),
+    );
+
     const getStockBadge = (level) => {
       if (level === "In Stock") return "success";
       if (level === "Low Stock") return "warning";
@@ -993,6 +1009,7 @@ export default {
       DONUT_CIRCUMFERENCE,
       donutSegments,
       donutColors,
+      donutSummary,
       getStockBadge,
       translateCategory,
       translateStockLevel,
@@ -1050,7 +1067,7 @@ export default {
 
 .kpi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
   gap: 1rem;
 }
 
@@ -1108,9 +1125,28 @@ export default {
 
 .charts-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.25rem;
   margin-bottom: 1.5rem;
+}
+
+.charts-grid > * {
+  min-width: 0;
+}
+
+@media (max-width: 900px) {
+  .charts-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .order-health-container {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .h-bar-label {
+    width: 88px;
+    min-width: 88px;
+  }
 }
 
 .chart-card.full-width {
@@ -1123,6 +1159,7 @@ export default {
 
 .donut-chart {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 3rem;
@@ -1156,7 +1193,7 @@ export default {
 /* Order Health Dashboard Styles */
 .order-health-container {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 1.5rem;
   align-items: center;
   padding: 1rem;
@@ -1250,6 +1287,7 @@ export default {
 }
 
 .horizontal-bar-chart {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
@@ -1273,6 +1311,7 @@ export default {
 
 .h-bar-container {
   flex: 1;
+  min-width: 0;
   height: 32px;
   background: var(--color-surface-muted);
   border-radius: 6px;
@@ -1306,7 +1345,7 @@ export default {
   justify-content: space-between;
   padding-right: 1rem;
   font-size: 0.75rem;
-  color: var(--color-text-subtle);
+  color: var(--color-text-muted);
   border-right: 1px solid var(--color-border);
 }
 
@@ -1373,7 +1412,7 @@ export default {
 .no-data {
   padding: 2rem;
   text-align: center;
-  color: var(--color-text-subtle);
+  color: var(--color-text-muted);
   font-size: 0.875rem;
 }
 
@@ -1432,9 +1471,9 @@ export default {
   transition: border-color 0.2s ease;
 }
 
-.task-input:focus {
-  outline: none;
-  border-color: #667eea;
+.task-input:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 .task-add-btn {
