@@ -5,9 +5,12 @@
       <p>{{ t("demand.description") }}</p>
     </div>
 
-    <div v-if="loading" class="loading">{{ t("common.loading") }}</div>
-    <div v-else-if="error" class="error">{{ error }}</div>
-    <div v-else>
+    <LoadError v-if="error" @retry="loadForecasts" />
+    <div v-else-if="loading && !loaded" class="loading">
+      {{ t("common.loading") }}
+    </div>
+    <!-- On reloads keep the content mounted (scroll position, charts) and only dim it -->
+    <div v-else :class="{ 'is-busy': loading }" :aria-busy="loading">
       <div class="demand-trend-cards">
         <div class="trend-card increasing-card">
           <div class="trend-header">
@@ -161,15 +164,21 @@
 <script>
 import { ref, onMounted, watch, computed } from "vue";
 import { api } from "../api";
+import LoadError from "../components/LoadError.vue";
+import { useLatestRequest } from "../composables/useLatestRequest";
 import { useFilters } from "../composables/useFilters";
 import { useI18n } from "../composables/useI18n";
 
 export default {
   name: "Demand",
+  components: { LoadError },
   setup() {
     const { t } = useI18n();
     const loading = ref(true);
     const error = ref(null);
+    // True once a load has succeeded; later reloads keep the content visible
+    const loaded = ref(false);
+    const latest = useLatestRequest();
     const allForecasts = ref([]);
     const inventoryItems = ref([]);
 
@@ -192,8 +201,10 @@ export default {
     });
 
     const loadForecasts = async () => {
+      const isLatest = latest.next();
       try {
         loading.value = true;
+        error.value = null;
         const filters = getCurrentFilters();
 
         const [forecastsData, inventoryData] = await Promise.all([
@@ -204,12 +215,17 @@ export default {
           }),
         ]);
 
+        if (!isLatest()) return;
         allForecasts.value = forecastsData;
         inventoryItems.value = inventoryData;
+        loaded.value = true;
       } catch (err) {
-        error.value = "Failed to load demand forecasts: " + err.message;
+        if (!isLatest()) return;
+        console.error(err);
+        error.value = t("common.loadFailed");
       } finally {
-        loading.value = false;
+        // A superseded request must not clear the spinner of the newer one
+        if (isLatest()) loading.value = false;
       }
     };
 
@@ -266,9 +282,11 @@ export default {
     onMounted(loadForecasts);
 
     return {
+      loadForecasts,
       t,
       loading,
       error,
+      loaded,
       forecasts,
       getForecastsByTrend,
       getChangePercent,
@@ -421,5 +439,10 @@ export default {
   font-style: italic;
   text-align: center;
   padding: 0.5rem;
+}
+
+.is-busy {
+  opacity: 0.6;
+  transition: opacity 0.15s ease;
 }
 </style>

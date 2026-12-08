@@ -189,6 +189,7 @@ export default {
       costs: "総コスト",
     },
     monthlyCostFlow: {
+      barLabel: "{month}: 総コスト {total}",
       title: "月別コストフロー",
       procurement: "調達",
       operational: "運営",
@@ -390,6 +391,9 @@ export default {
   // Common
   common: {
     loading: "読み込み中...",
+    loadFailed:
+      "データの読み込み中に問題が発生しました。もう一度お試しください。",
+    retry: "再試行",
     error: "エラー",
     noData: "データがありません",
     viewDetails: "詳細を見る",

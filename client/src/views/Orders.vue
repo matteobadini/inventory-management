@@ -5,9 +5,12 @@
       <p>{{ t("orders.description") }}</p>
     </div>
 
-    <div v-if="loading" class="loading">{{ t("common.loading") }}</div>
-    <div v-else-if="error" class="error">{{ error }}</div>
-    <div v-else>
+    <LoadError v-if="error" @retry="retryAll" />
+    <div v-else-if="loading && !loaded" class="loading">
+      {{ t("common.loading") }}
+    </div>
+    <!-- On reloads keep the content mounted (scroll position, charts) and only dim it -->
+    <div v-else :class="{ 'is-busy': loading }" :aria-busy="loading">
       <div class="stats-grid">
         <div class="stat-card success">
           <div class="stat-label">{{ t("status.delivered") }}</div>
@@ -117,7 +120,11 @@
             {{ t("orders.submittedOrders") }} ({{ submittedOrders.length }})
           </h3>
         </div>
-        <div v-if="submittedOrders.length === 0" class="loading">
+        <LoadError v-if="submittedError" @retry="loadSubmittedOrders" />
+        <div v-else-if="!submittedLoaded" class="loading">
+          {{ t("common.loading") }}
+        </div>
+        <div v-else-if="submittedOrders.length === 0" class="loading">
           {{ t("orders.submittedOrdersEmpty") }}
         </div>
         <div v-else class="table-container">
@@ -203,6 +210,8 @@
 <script>
 import { ref, onMounted, watch, computed } from "vue";
 import { api } from "../api";
+import LoadError from "../components/LoadError.vue";
+import { useLatestRequest } from "../composables/useLatestRequest";
 import { useFilters } from "../composables/useFilters";
 import { useI18n } from "../composables/useI18n";
 import { formatDate } from "../utils/date";
@@ -210,6 +219,7 @@ import { formatCurrency, formatCurrencyWithDecimals } from "../utils/currency";
 
 export default {
   name: "Orders",
+  components: { LoadError },
   setup() {
     const { t, currentCurrency, translateProductName, translateCustomerName } =
       useI18n();
@@ -219,7 +229,12 @@ export default {
     });
     const loading = ref(true);
     const error = ref(null);
+    // True once a load has succeeded; later reloads keep the content visible
+    const loaded = ref(false);
+    const latest = useLatestRequest();
     const orders = ref([]);
+    const submittedError = ref(false);
+    const submittedLoaded = ref(false);
     const submittedOrders = ref([]);
 
     // Use shared filters
@@ -232,21 +247,28 @@ export default {
     } = useFilters();
 
     const loadOrders = async () => {
+      const isLatest = latest.next();
       try {
         loading.value = true;
+        error.value = null;
         const filters = getCurrentFilters();
         const fetchedOrders = await api.getOrders(filters);
 
+        if (!isLatest()) return;
         // Sort orders by order_date (earliest first)
         orders.value = fetchedOrders.sort((a, b) => {
           const dateA = new Date(a.order_date);
           const dateB = new Date(b.order_date);
           return dateA - dateB;
         });
+        loaded.value = true;
       } catch (err) {
-        error.value = "Failed to load orders: " + err.message;
+        if (!isLatest()) return;
+        console.error(err);
+        error.value = t("common.loadFailed");
       } finally {
-        loading.value = false;
+        // A superseded request must not clear the spinner of the newer one
+        if (isLatest()) loading.value = false;
       }
     };
 
@@ -273,13 +295,28 @@ export default {
     };
 
     // Restocking orders are independent of filters; a failure here must not break the main orders view
+    // Own guard (separate from loadOrders) so a retry and the mount load can't overwrite each other
+    const latestSubmitted = useLatestRequest();
     const loadSubmittedOrders = async () => {
+      const isLatest = latestSubmitted.next();
       try {
-        submittedOrders.value = await api.getSubmittedOrders();
+        submittedError.value = false;
+        const data = await api.getSubmittedOrders();
+        if (!isLatest()) return;
+        submittedOrders.value = data;
+        submittedLoaded.value = true;
       } catch (err) {
+        if (!isLatest()) return;
+        // Keep this distinct from an empty list so a failure never reads as "no orders"
         console.error("Failed to load submitted orders", err);
-        submittedOrders.value = [];
+        submittedError.value = true;
       }
+    };
+
+    // Main Retry also reloads submitted orders when that card is in error too
+    const retryAll = () => {
+      loadOrders();
+      if (submittedError.value) loadSubmittedOrders();
     };
 
     onMounted(() => {
@@ -288,10 +325,16 @@ export default {
     });
 
     return {
+      retryAll,
+      submittedError,
+      submittedLoaded,
+      loadSubmittedOrders,
+      loadOrders,
       formatDate,
       t,
       loading,
       error,
+      loaded,
       orders,
       submittedOrders,
       currentCurrency,
@@ -413,5 +456,10 @@ export default {
 .item-meta {
   font-size: 0.813rem;
   color: var(--color-text-muted);
+}
+
+.is-busy {
+  opacity: 0.6;
+  transition: opacity 0.15s ease;
 }
 </style>

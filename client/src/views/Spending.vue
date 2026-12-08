@@ -5,9 +5,12 @@
       <p>{{ t("finance.description") }}</p>
     </div>
 
-    <div v-if="loading" class="loading">{{ t("common.loading") }}</div>
-    <div v-else-if="error" class="error">{{ error }}</div>
-    <div v-else>
+    <LoadError v-if="error" @retry="loadData" />
+    <div v-else-if="loading && !loaded" class="loading">
+      {{ t("common.loading") }}
+    </div>
+    <!-- On reloads keep the content mounted (scroll position, charts) and only dim it -->
+    <div v-else :class="{ 'is-busy': loading }" :aria-busy="loading">
       <!-- Revenue & Financial KPIs -->
       <div class="stats-grid-finance">
         <div class="stat-card revenue-card">
@@ -131,28 +134,42 @@
                 :key="month.month"
                 class="bar-group"
               >
-                <div class="stacked-bar" @click="showCostDetail(month)">
-                  <div
+                <button
+                  type="button"
+                  class="stacked-bar"
+                  :aria-label="
+                    t('finance.monthlyCostFlow.barLabel', {
+                      month: translateMonth(month.month),
+                      total: formatCurrency(getMonthTotal(month)),
+                    })
+                  "
+                  @click="showCostDetail(month)"
+                >
+                  <span
+                    aria-hidden="true"
                     class="bar-segment procurement"
                     :style="{ height: getBarHeight(month.procurement) + '%' }"
                     :title="`Procurement: ${formatCurrency(month.procurement)}`"
-                  ></div>
-                  <div
+                  ></span>
+                  <span
+                    aria-hidden="true"
                     class="bar-segment operational"
                     :style="{ height: getBarHeight(month.operational) + '%' }"
                     :title="`Operational: ${formatCurrency(month.operational)}`"
-                  ></div>
-                  <div
+                  ></span>
+                  <span
+                    aria-hidden="true"
                     class="bar-segment labor"
                     :style="{ height: getBarHeight(month.labor) + '%' }"
                     :title="`Labor: ${formatCurrency(month.labor)}`"
-                  ></div>
-                  <div
+                  ></span>
+                  <span
+                    aria-hidden="true"
                     class="bar-segment overhead"
                     :style="{ height: getBarHeight(month.overhead) + '%' }"
                     :title="`Overhead: ${formatCurrency(month.overhead)}`"
-                  ></div>
-                </div>
+                  ></span>
+                </button>
                 <span class="bar-label">{{ translateMonth(month.month) }}</span>
               </div>
             </div>
@@ -236,7 +253,13 @@
                     {{ transaction.id.toString().padStart(3, "0") }}
                   </td>
                   <td class="transaction-description">
-                    {{ transaction.description }}
+                    <button
+                      type="button"
+                      class="row-link"
+                      @click.stop="handleTransactionClick(transaction)"
+                    >
+                      {{ transaction.description }}
+                    </button>
                   </td>
                   <td class="transaction-vendor">{{ transaction.vendor }}</td>
                   <td class="transaction-date">
@@ -264,6 +287,8 @@
 <script>
 import { ref, onMounted, watch, computed } from "vue";
 import { api } from "../api";
+import LoadError from "../components/LoadError.vue";
+import { useLatestRequest } from "../composables/useLatestRequest";
 import { useFilters } from "../composables/useFilters";
 import { useI18n } from "../composables/useI18n";
 import { formatDate } from "../utils/date";
@@ -276,12 +301,16 @@ import CostDetailModal from "../components/CostDetailModal.vue";
 export default {
   name: "Spending",
   components: {
+    LoadError,
     CostDetailModal,
   },
   setup() {
     const { t, currentCurrency } = useI18n();
     const loading = ref(true);
     const error = ref(null);
+    // True once a load has succeeded; later reloads keep the content visible
+    const loaded = ref(false);
+    const latest = useLatestRequest();
     const allMonthlySpending = ref([]);
     const allCategorySpending = ref([]);
     const allTransactions = ref([]);
@@ -481,8 +510,10 @@ export default {
     });
 
     const loadData = async () => {
+      const isLatest = latest.next();
       try {
         loading.value = true;
+        error.value = null;
         const [
           summaryRes,
           monthlyRes,
@@ -497,15 +528,20 @@ export default {
           api.getOrders(),
         ]);
 
+        if (!isLatest()) return;
         summaryData.value = summaryRes;
         allMonthlySpending.value = monthlyRes;
         allCategorySpending.value = categoryRes;
         allTransactions.value = transactionsRes;
         allOrders.value = ordersRes;
+        loaded.value = true;
       } catch (err) {
-        error.value = "Failed to load financial data: " + err.message;
+        if (!isLatest()) return;
+        console.error(err);
+        error.value = t("common.loadFailed");
       } finally {
-        loading.value = false;
+        // A superseded request must not clear the spinner of the newer one
+        if (isLatest()) loading.value = false;
       }
     };
 
@@ -588,6 +624,9 @@ export default {
       );
     };
 
+    const getMonthTotal = (m) =>
+      m.procurement + m.operational + m.labor + m.overhead;
+
     const showCostDetail = (monthData) => {
       selectedCostData.value = monthData;
       showCostModal.value = true;
@@ -596,9 +635,12 @@ export default {
     onMounted(loadData);
 
     return {
+      getMonthTotal,
+      loadData,
       t,
       loading,
       error,
+      loaded,
       summary,
       monthlySpending,
       categorySpending,
@@ -801,9 +843,18 @@ export default {
   flex-direction: column-reverse;
   align-items: stretch;
   height: 100%;
-  padding-bottom: 2rem;
+  padding: 0 0 2rem;
   cursor: pointer;
   transition: opacity 0.2s ease;
+  /* Reset native button styles; it stays a flex column of segments */
+  border: 0;
+  background: none;
+  font: inherit;
+}
+
+.stacked-bar:focus-visible {
+  outline: 2px solid var(--color-text-strong);
+  outline-offset: 2px;
 }
 
 .stacked-bar:hover {
@@ -1005,5 +1056,27 @@ export default {
 
 .text-right {
   text-align: right;
+}
+
+.is-busy {
+  opacity: 0.6;
+  transition: opacity 0.15s ease;
+}
+
+/* Real button inside a clickable row: looks like the text it replaces */
+.row-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+.row-link:focus-visible {
+  outline: 2px solid var(--color-text-strong);
+  outline-offset: 2px;
+  border-radius: 2px;
 }
 </style>

@@ -4,9 +4,12 @@
       <h2>{{ t("dashboard.title") }}</h2>
     </div>
 
-    <div v-if="loading" class="loading">{{ t("common.loading") }}</div>
-    <div v-else-if="error" class="error">{{ error }}</div>
-    <div v-else>
+    <LoadError v-if="error" @retry="loadData" />
+    <div v-else-if="loading && !loaded" class="loading">
+      {{ t("common.loading") }}
+    </div>
+    <!-- On reloads keep the content mounted (scroll position, charts) and only dim it -->
+    <div v-else :class="{ 'is-busy': loading }" :aria-busy="loading">
       <!-- Key Performance Indicators -->
       <div class="kpi-section">
         <h3 class="section-title">{{ t("dashboard.kpi.title") }}</h3>
@@ -348,7 +351,13 @@
               <tbody>
                 <tr v-for="item in backlogItems" :key="item.id">
                   <td @click="showBacklogDetail(item)" style="cursor: pointer">
-                    <strong>{{ item.order_id }}</strong>
+                    <button
+                      type="button"
+                      class="row-link"
+                      @click.stop="showBacklogDetail(item)"
+                    >
+                      <strong>{{ item.order_id }}</strong>
+                    </button>
                   </td>
                   <td @click="showBacklogDetail(item)" style="cursor: pointer">
                     <strong>{{ item.item_sku }}</strong>
@@ -434,7 +443,13 @@
                   @click="showProductDetail(item)"
                 >
                   <td>
-                    <strong>{{ translateProductName(item.name) }}</strong>
+                    <button
+                      type="button"
+                      class="row-link"
+                      @click.stop="showProductDetail(item)"
+                    >
+                      <strong>{{ translateProductName(item.name) }}</strong>
+                    </button>
                   </td>
                   <td>{{ item.sku }}</td>
                   <td>{{ translateCategory(item.category) }}</td>
@@ -483,6 +498,8 @@
 <script>
 import { ref, onMounted, computed, watch } from "vue";
 import { api } from "../api";
+import LoadError from "../components/LoadError.vue";
+import { useLatestRequest } from "../composables/useLatestRequest";
 import { useFilters } from "../composables/useFilters";
 import { useI18n } from "../composables/useI18n";
 import { formatDate } from "../utils/date";
@@ -494,6 +511,7 @@ import PurchaseOrderModal from "../components/PurchaseOrderModal.vue";
 export default {
   name: "Dashboard",
   components: {
+    LoadError,
     ProductDetailModal,
     BacklogDetailModal,
     PurchaseOrderModal,
@@ -503,6 +521,9 @@ export default {
       useI18n();
     const loading = ref(true);
     const error = ref(null);
+    // True once a load has succeeded; later reloads keep the content visible
+    const loaded = ref(false);
+    const latest = useLatestRequest();
     const summary = ref({});
     const allOrders = ref([]);
     const inventoryItems = ref([]);
@@ -793,8 +814,10 @@ export default {
     });
 
     const loadData = async () => {
+      const isLatest = latest.next();
       try {
         loading.value = true;
+        error.value = null;
         const filters = getCurrentFilters();
 
         const [summaryData, ordersData, inventoryData, backlogData] =
@@ -805,14 +828,19 @@ export default {
             api.getBacklog(),
           ]);
 
+        if (!isLatest()) return;
         summary.value = summaryData;
         allOrders.value = ordersData;
         inventoryItems.value = inventoryData;
         allBacklogItems.value = backlogData;
+        loaded.value = true;
       } catch (err) {
-        error.value = "Failed to load dashboard data: " + err.message;
+        if (!isLatest()) return;
+        console.error(err);
+        error.value = t("common.loadFailed");
       } finally {
-        loading.value = false;
+        // A superseded request must not clear the spinner of the newer one
+        if (isLatest()) loading.value = false;
       }
     };
 
@@ -943,10 +971,12 @@ export default {
     onMounted(loadData);
 
     return {
+      loadData,
       formatDate,
       t,
       loading,
       error,
+      loaded,
       summary,
       ordersData,
       fillRate,
@@ -1535,5 +1565,27 @@ export default {
   background: #475569;
   transform: translateY(-1px);
   box-shadow: 0 2px 4px rgba(100, 116, 139, 0.3);
+}
+
+.is-busy {
+  opacity: 0.6;
+  transition: opacity 0.15s ease;
+}
+
+/* Real button inside a clickable row: looks like the text it replaces */
+.row-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+.row-link:focus-visible {
+  outline: 2px solid var(--color-text-strong);
+  outline-offset: 2px;
+  border-radius: 2px;
 }
 </style>

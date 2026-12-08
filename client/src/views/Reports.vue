@@ -5,9 +5,12 @@
       <p>View quarterly performance metrics and monthly trends</p>
     </div>
 
-    <div v-if="loading" class="loading">Loading reports...</div>
-    <div v-else-if="error" class="error">{{ error }}</div>
-    <div v-else>
+    <LoadError v-if="error" @retry="loadData" />
+    <div v-else-if="loading && !loaded" class="loading">
+      {{ t("common.loading") }}
+    </div>
+    <!-- On reloads keep the content mounted (scroll position, charts) and only dim it -->
+    <div v-else :class="{ 'is-busy': loading }" :aria-busy="loading">
       <!-- Quarterly Performance -->
       <div class="card">
         <div class="card-header">
@@ -161,16 +164,22 @@
 <script>
 import { ref, onMounted } from "vue";
 import { api } from "../api";
+import LoadError from "../components/LoadError.vue";
+import { useLatestRequest } from "../composables/useLatestRequest";
 import { useI18n } from "../composables/useI18n";
 import { formatCurrency as formatCurrencyUtil } from "../utils/currency";
 
 export default {
   name: "Reports",
+  components: { LoadError },
   setup() {
-    const { currentCurrency } = useI18n();
+    const { t, currentCurrency } = useI18n();
 
     const loading = ref(true);
     const error = ref(null);
+    // True once a load has succeeded; later reloads keep the content visible
+    const loaded = ref(false);
+    const latest = useLatestRequest();
     const quarterlyData = ref([]);
     const monthlyData = ref([]);
     const totalRevenue = ref(0);
@@ -184,6 +193,7 @@ export default {
     };
 
     const loadData = async () => {
+      const isLatest = latest.next();
       try {
         loading.value = true;
         error.value = null;
@@ -193,14 +203,19 @@ export default {
           api.getQuarterlyReports(),
           api.getMonthlyTrends(),
         ]);
+        if (!isLatest()) return;
         quarterlyData.value = quarterly;
         monthlyData.value = monthly;
 
         calculateSummaryStats();
+        loaded.value = true;
       } catch (err) {
-        error.value = "Failed to load reports: " + err.message;
+        if (!isLatest()) return;
+        console.error(err);
+        error.value = t("common.loadFailed");
       } finally {
-        loading.value = false;
+        // A superseded request must not clear the spinner of the newer one
+        if (isLatest()) loading.value = false;
       }
     };
 
@@ -328,8 +343,11 @@ export default {
     });
 
     return {
+      loadData,
+      t,
       loading,
       error,
+      loaded,
       quarterlyData,
       monthlyData,
       totalRevenue,
@@ -516,5 +534,10 @@ export default {
   padding: 1rem;
   border-radius: 8px;
   margin: 1rem 0;
+}
+
+.is-busy {
+  opacity: 0.6;
+  transition: opacity 0.15s ease;
 }
 </style>
