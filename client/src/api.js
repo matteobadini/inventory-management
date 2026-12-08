@@ -154,4 +154,20 @@ export const api = {
     const response = await axios.get(`${API_BASE_URL}/reports/monthly-trends`);
     return response.data;
   },
+
+  // Client-side low-stock filter over /inventory (added while testing the Prettier hook)
+  async getLowStockItems(threshold = 10, filters = {}) {
+    const params = new URLSearchParams();
+    if (filters.warehouse && filters.warehouse !== "all")
+      params.append("warehouse", filters.warehouse);
+    if (filters.category && filters.category !== "all") {
+      params.append("category", filters.category);
+    }
+    const response = await axios.get(
+      `${API_BASE_URL}/inventory?${params.toString()}`,
+    );
+    return response.data.filter((item) => {
+      return item.quantity_on_hand <= threshold;
+    });
+  },
 };
