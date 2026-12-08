@@ -3,8 +3,12 @@
     <div class="filters-container">
       <div class="filters-grid">
         <div class="filter-group">
-          <label>{{ t("filters.timePeriod") }}</label>
-          <select v-model="selectedPeriod" class="filter-select">
+          <label for="filter-period">{{ t("filters.timePeriod") }}</label>
+          <select
+            id="filter-period"
+            v-model="selectedPeriod"
+            class="filter-select"
+          >
             <option value="all">{{ t("filters.allMonths") }}</option>
             <option value="2025-01">{{ t("months.january") }}</option>
             <option value="2025-02">{{ t("months.february") }}</option>
@@ -22,8 +26,12 @@
         </div>
 
         <div class="filter-group">
-          <label>{{ t("filters.location") }}</label>
-          <select v-model="selectedLocation" class="filter-select">
+          <label for="filter-location">{{ t("filters.location") }}</label>
+          <select
+            id="filter-location"
+            v-model="selectedLocation"
+            class="filter-select"
+          >
             <option value="all">{{ t("filters.all") }}</option>
             <option value="San Francisco">
               {{ t("warehouses.sanFrancisco") }}
@@ -34,8 +42,12 @@
         </div>
 
         <div class="filter-group">
-          <label>{{ t("filters.category") }}</label>
-          <select v-model="selectedCategory" class="filter-select">
+          <label for="filter-category">{{ t("filters.category") }}</label>
+          <select
+            id="filter-category"
+            v-model="selectedCategory"
+            class="filter-select"
+          >
             <option value="all">{{ t("filters.all") }}</option>
             <option value="circuit boards">
               {{ t("categories.circuitBoards") }}
@@ -52,8 +64,12 @@
         </div>
 
         <div class="filter-group">
-          <label>{{ t("filters.orderStatus") }}</label>
-          <select v-model="selectedStatus" class="filter-select">
+          <label for="filter-status">{{ t("filters.orderStatus") }}</label>
+          <select
+            id="filter-status"
+            v-model="selectedStatus"
+            class="filter-select"
+          >
             <option value="all">{{ t("filters.all") }}</option>
             <option value="delivered">{{ t("status.delivered") }}</option>
             <option value="shipped">{{ t("status.shipped") }}</option>
@@ -67,9 +83,11 @@
         class="reset-filters-btn"
         @click="resetFilters"
         :disabled="!hasActiveFilters"
-        title="Reset all filters"
+        :title="t('a11y.resetFilters')"
+        :aria-label="t('a11y.resetFilters')"
       >
         <svg
+          aria-hidden="true"
           xmlns="http://www.w3.org/2000/svg"
           viewBox="0 0 20 20"
           fill="currentColor"
@@ -121,9 +139,7 @@ export default {
   background: var(--color-surface-muted);
   border-bottom: 1px solid var(--color-border);
   padding: 0.75rem 0;
-  position: sticky;
-  top: 70px;
-  z-index: 90;
+  /* Stickiness comes from the .sticky-chrome wrapper in App.vue */
 }
 
 .filters-container {
@@ -135,11 +151,20 @@ export default {
   gap: 1rem;
 }
 
+/* Wraps to as many columns as fit, down to one on phones */
 .filters-grid {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   align-items: center;
-  gap: 1rem;
+  gap: 0.5rem 1rem;
   flex: 1;
+  min-width: 0;
+}
+
+@media (max-width: 768px) {
+  .filters-container {
+    padding: 0 1rem;
+  }
 }
 
 .filter-group {
@@ -165,17 +190,18 @@ export default {
   cursor: pointer;
   transition: all 0.2s;
   font-weight: 500;
-  min-width: 140px;
+  flex: 1;
+  min-width: 0;
 }
 
 .filter-select:hover {
   border-color: var(--color-text-subtle);
 }
 
-.filter-select:focus {
-  outline: none;
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+.filter-select:focus-visible,
+.reset-filters-btn:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 .reset-filters-btn {
