@@ -390,6 +390,7 @@ export default {
 
 .header-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
 }
@@ -434,7 +435,8 @@ export default {
   position: relative;
   display: flex;
   align-items: center;
-  min-width: 300px;
+  flex: 1 1 300px;
+  min-width: 0;
 }
 
 .search-icon {

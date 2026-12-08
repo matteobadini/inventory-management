@@ -730,7 +730,8 @@ export default {
 
 .chart-legend {
   display: flex;
-  gap: 1.5rem;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
   font-size: 0.875rem;
 }
 
@@ -768,7 +769,7 @@ export default {
 
 .stats-grid-finance {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
   gap: 1.5rem;
   margin-bottom: 2rem;
 }
@@ -795,12 +796,14 @@ export default {
   display: flex;
   flex-direction: column;
   align-items: center;
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 0;
   height: 100%;
 }
 
 .revenue-bars {
   width: 100%;
+  min-width: 0;
   max-width: 80px;
   display: flex;
   gap: 6px;
@@ -857,6 +860,16 @@ export default {
   height: 350px;
 }
 
+@media (max-width: 600px) {
+  .bar-chart {
+    gap: 0.5rem;
+  }
+
+  .revenue-bars {
+    gap: 2px;
+  }
+}
+
 .y-axis {
   display: flex;
   flex-direction: column;
@@ -869,6 +882,7 @@ export default {
 
 .chart-area {
   flex: 1;
+  min-width: 0;
   display: flex;
   align-items: flex-end;
   justify-content: space-around;
@@ -879,7 +893,8 @@ export default {
   display: flex;
   flex-direction: column;
   align-items: center;
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 0;
   height: 100%;
 }
 
@@ -949,7 +964,7 @@ export default {
 
 .two-column-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 450px), 1fr));
   gap: 1.75rem;
 }
 

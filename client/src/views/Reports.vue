@@ -421,6 +421,7 @@ export default {
 }
 
 .chart-container {
+  overflow-x: auto;
   padding: 2rem 1rem;
   min-height: 300px;
 }
@@ -440,7 +441,8 @@ export default {
   display: flex;
   flex-direction: column;
   align-items: center;
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 0;
   max-width: 80px;
 }
 
@@ -473,7 +475,7 @@ export default {
 
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
   gap: 1rem;
   margin-top: 1.5rem;
 }

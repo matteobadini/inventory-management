@@ -2,64 +2,64 @@
   <div class="app">
     <!-- One sticky wrapper so the header can grow/wrap without a fixed offset for the filter bar -->
     <div class="sticky-chrome">
-    <header class="top-nav">
-      <div class="nav-container">
-        <div class="logo">
-          <h1>{{ t("nav.companyName") }}</h1>
-          <span class="subtitle">{{ t("nav.subtitle") }}</span>
+      <header class="top-nav">
+        <div class="nav-container">
+          <div class="logo">
+            <h1>{{ t("nav.companyName") }}</h1>
+            <span class="subtitle">{{ t("nav.subtitle") }}</span>
+          </div>
+          <nav class="nav-tabs">
+            <router-link to="/" :class="{ active: $route.path === '/' }">
+              {{ t("nav.overview") }}
+            </router-link>
+            <router-link
+              to="/inventory"
+              :class="{ active: $route.path === '/inventory' }"
+            >
+              {{ t("nav.inventory") }}
+            </router-link>
+            <router-link
+              to="/orders"
+              :class="{ active: $route.path === '/orders' }"
+            >
+              {{ t("nav.orders") }}
+            </router-link>
+            <router-link
+              to="/spending"
+              :class="{ active: $route.path === '/spending' }"
+            >
+              {{ t("nav.finance") }}
+            </router-link>
+            <router-link
+              to="/demand"
+              :class="{ active: $route.path === '/demand' }"
+            >
+              {{ t("nav.demandForecast") }}
+            </router-link>
+            <router-link
+              to="/restocking"
+              :class="{ active: $route.path === '/restocking' }"
+            >
+              {{ t("nav.restocking") }}
+            </router-link>
+            <router-link
+              to="/reports"
+              :class="{ active: $route.path === '/reports' }"
+            >
+              {{ t("nav.reports") }}
+            </router-link>
+          </nav>
+          <div class="nav-actions">
+            <ThemeToggle />
+            <LanguageSwitcher />
+            <ProfileMenu
+              @show-profile-details="showProfileDetails = true"
+              @show-tasks="showTasks = true"
+            />
+          </div>
         </div>
-        <nav class="nav-tabs">
-          <router-link to="/" :class="{ active: $route.path === '/' }">
-            {{ t("nav.overview") }}
-          </router-link>
-          <router-link
-            to="/inventory"
-            :class="{ active: $route.path === '/inventory' }"
-          >
-            {{ t("nav.inventory") }}
-          </router-link>
-          <router-link
-            to="/orders"
-            :class="{ active: $route.path === '/orders' }"
-          >
-            {{ t("nav.orders") }}
-          </router-link>
-          <router-link
-            to="/spending"
-            :class="{ active: $route.path === '/spending' }"
-          >
-            {{ t("nav.finance") }}
-          </router-link>
-          <router-link
-            to="/demand"
-            :class="{ active: $route.path === '/demand' }"
-          >
-            {{ t("nav.demandForecast") }}
-          </router-link>
-          <router-link
-            to="/restocking"
-            :class="{ active: $route.path === '/restocking' }"
-          >
-            {{ t("nav.restocking") }}
-          </router-link>
-          <router-link
-            to="/reports"
-            :class="{ active: $route.path === '/reports' }"
-          >
-            {{ t("nav.reports") }}
-          </router-link>
-        </nav>
-        <div class="nav-actions">
-          <ThemeToggle />
-          <LanguageSwitcher />
-          <ProfileMenu
-            @show-profile-details="showProfileDetails = true"
-            @show-tasks="showTasks = true"
-          />
-        </div>
-      </div>
-    </header>
-    <FilterBar />
+      </header>
+      <FilterBar />
     </div>
     <main class="main-content">
       <router-view />
@@ -374,7 +374,6 @@ body {
   margin: 0 auto;
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
   column-gap: 1rem;
   padding: 0 2rem;
   min-height: 70px;
@@ -382,9 +381,12 @@ body {
 
 .nav-container > .nav-tabs {
   margin-left: auto;
+  /* Shrinks (and scrolls) before the actions can be pushed down */
+  flex: 0 1 auto;
 }
 
 .nav-actions {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: 1rem;
@@ -468,14 +470,18 @@ body {
   background: var(--color-accent);
 }
 
-/* Narrow widths: drop subtitle, put tabs on their own scrollable row */
-@media (max-width: 1100px) {
+/* The nav row is capped at the content max-width, so logo + subtitle + seven tabs +
+   actions never fit on one line. Wide screens keep one row by hiding the subtitle;
+   at 1500px and below the tabs move to their own full-width row instead. */
+@media (min-width: 1501px) {
   .subtitle {
     display: none;
   }
+}
 
+@media (max-width: 1500px) {
   .nav-container {
-    padding: 0.5rem 1rem;
+    flex-wrap: wrap;
     row-gap: 0.25rem;
   }
 
@@ -487,6 +493,17 @@ body {
 
   .nav-container > .nav-actions {
     margin-left: auto;
+  }
+}
+
+/* Narrow widths: drop the subtitle and tighten padding */
+@media (max-width: 1100px) {
+  .subtitle {
+    display: none;
+  }
+
+  .nav-container {
+    padding: 0.5rem 1rem;
   }
 }
 

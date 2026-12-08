@@ -1067,7 +1067,7 @@ export default {
 
 .kpi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
   gap: 1rem;
 }
 
@@ -1125,9 +1125,28 @@ export default {
 
 .charts-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.25rem;
   margin-bottom: 1.5rem;
+}
+
+.charts-grid > * {
+  min-width: 0;
+}
+
+@media (max-width: 900px) {
+  .charts-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .order-health-container {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .h-bar-label {
+    width: 88px;
+    min-width: 88px;
+  }
 }
 
 .chart-card.full-width {
@@ -1140,6 +1159,7 @@ export default {
 
 .donut-chart {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 3rem;
@@ -1173,7 +1193,7 @@ export default {
 /* Order Health Dashboard Styles */
 .order-health-container {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 1.5rem;
   align-items: center;
   padding: 1rem;
@@ -1267,6 +1287,7 @@ export default {
 }
 
 .horizontal-bar-chart {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
@@ -1290,6 +1311,7 @@ export default {
 
 .h-bar-container {
   flex: 1;
+  min-width: 0;
   height: 32px;
   background: var(--color-surface-muted);
   border-radius: 6px;
