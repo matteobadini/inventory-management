@@ -192,7 +192,7 @@ export default {
 /*
  * Theme tokens. Light values equal the original hardcoded slate palette.
  * Dark overrides apply when useTheme sets data-theme="dark" on <html>.
- * Status colors (green/blue/yellow/red, badges) are intentionally not tokenized.
+ * Status pastels use *-soft/-text/-border tokens; solid accents stay hardcoded.
  */
 :root {
   color-scheme: light; /* native inputs, scrollbars follow the theme */
@@ -214,6 +214,46 @@ export default {
   --color-accent-soft: #eff6ff; /* active nav tab, selected rows */
   --color-shadow: rgba(0, 0, 0, 0.06);
   --color-overlay: rgba(0, 0, 0, 0.5);
+  --color-success-soft: #d1fae5;
+  --color-success-text: #065f46;
+  --color-success-border: #a7f3d0;
+  --color-warning-soft: #fed7aa;
+  --color-warning-text: #92400e;
+  --color-warning-border: #fdba74;
+  --color-danger-soft: #fecaca;
+  --color-danger-text: #991b1b;
+  --color-danger-border: #fca5a5;
+  --color-success-strong: #059669; /* saturated text on surfaces */
+  --color-danger-strong: #dc2626;
+  --color-warning-strong: #ea580c;
+  --color-amber-strong: #f59e0b;
+  --color-emerald-strong: #10b981;
+  --color-positive: #16a34a;
+  --color-purple-soft: #f5f3ff;
+  --color-purple-border: #c4b5fd;
+  --color-info-soft: #dbeafe;
+  --color-info-text: #1e40af;
+  --color-info-border: #bfdbfe;
+  --color-neutral-soft: #e0e7ff; /* gray/indigo badges (stable) */
+  --color-neutral-text: #3730a3;
+  --color-chart-primary: #0f172a;
+  --color-chart-muted: #64748b;
+  --color-chart-grid: #e2e8f0;
+  --color-chart-label: #64748b;
+  --color-chart-track: #f1f5f9; /* empty bar track */
+  --color-shadow-nav: rgba(0, 0, 0, 0.05); /* top-nav hairline shadow */
+  --color-success-soft-2: #dcfce7; /* lighter pastel variants used by badges and callouts */
+  --color-success-text-2: #166534;
+  --color-warning-soft-2: #fef3c7;
+  --color-danger-soft-2: #fee2e2;
+  --color-success-faint: #f0fdf4;
+  --color-warning-faint: #fffbeb;
+  --color-danger-faint: #fef2f2;
+  --color-success-border-strong: #86efac;
+  --color-warning-border-strong: #fcd34d;
+  --color-info-border-strong: #93c5fd;
+  --color-warning-border-soft: #fed7aa;
+  --color-danger-border-soft: #fecaca;
 }
 
 html[data-theme="dark"] {
@@ -236,6 +276,46 @@ html[data-theme="dark"] {
   --color-accent-soft: rgba(96, 165, 250, 0.16);
   --color-shadow: rgba(0, 0, 0, 0.35);
   --color-overlay: rgba(0, 0, 0, 0.65);
+  --color-success-soft: rgba(52, 211, 153, 0.16);
+  --color-success-text: #6ee7b7;
+  --color-success-border: rgba(52, 211, 153, 0.4);
+  --color-warning-soft: rgba(251, 146, 60, 0.16);
+  --color-warning-text: #fdba74;
+  --color-warning-border: rgba(251, 146, 60, 0.4);
+  --color-danger-soft: rgba(248, 113, 113, 0.16);
+  --color-danger-text: #fca5a5;
+  --color-danger-border: rgba(248, 113, 113, 0.4);
+  --color-success-strong: #34d399;
+  --color-danger-strong: #f87171;
+  --color-warning-strong: #fb923c;
+  --color-amber-strong: #fbbf24;
+  --color-emerald-strong: #34d399;
+  --color-positive: #4ade80;
+  --color-purple-soft: rgba(167, 139, 250, 0.16);
+  --color-purple-border: rgba(167, 139, 250, 0.4);
+  --color-info-soft: rgba(96, 165, 250, 0.16);
+  --color-info-text: #93c5fd;
+  --color-info-border: rgba(96, 165, 250, 0.4);
+  --color-neutral-soft: rgba(148, 163, 184, 0.18);
+  --color-neutral-text: #cbd5e1;
+  --color-chart-primary: #94a3b8;
+  --color-chart-muted: #64748b;
+  --color-chart-grid: #334155;
+  --color-chart-label: #94a3b8;
+  --color-chart-track: #334155;
+  --color-shadow-nav: rgba(0, 0, 0, 0.35);
+  --color-success-soft-2: rgba(52, 211, 153, 0.16);
+  --color-success-text-2: #6ee7b7;
+  --color-warning-soft-2: rgba(251, 146, 60, 0.16);
+  --color-danger-soft-2: rgba(248, 113, 113, 0.16);
+  --color-success-faint: rgba(52, 211, 153, 0.1);
+  --color-warning-faint: rgba(251, 146, 60, 0.1);
+  --color-danger-faint: rgba(248, 113, 113, 0.1);
+  --color-success-border-strong: rgba(52, 211, 153, 0.4);
+  --color-warning-border-strong: rgba(251, 146, 60, 0.4);
+  --color-info-border-strong: rgba(96, 165, 250, 0.4);
+  --color-warning-border-soft: rgba(251, 146, 60, 0.4);
+  --color-danger-border-soft: rgba(248, 113, 113, 0.4);
 }
 
 * {
@@ -270,7 +350,7 @@ body {
 .top-nav {
   background: var(--color-header-bg);
   border-bottom: 1px solid var(--color-border);
-  box-shadow: 0 1px 3px 0 var(--color-shadow);
+  box-shadow: 0 1px 3px 0 var(--color-shadow-nav);
   position: sticky;
   top: 0;
   z-index: 100;
@@ -414,19 +494,19 @@ body {
 }
 
 .stat-card.warning .stat-value {
-  color: #ea580c;
+  color: var(--color-warning-strong);
 }
 
 .stat-card.success .stat-value {
-  color: #059669;
+  color: var(--color-success-strong);
 }
 
 .stat-card.danger .stat-value {
-  color: #dc2626;
+  color: var(--color-danger-strong);
 }
 
 .stat-card.info .stat-value {
-  color: #2563eb;
+  color: var(--color-accent);
 }
 
 .card {
@@ -504,53 +584,53 @@ tbody tr:hover {
 }
 
 .badge.success {
-  background: #d1fae5;
-  color: #065f46;
+  background: var(--color-success-soft);
+  color: var(--color-success-text);
 }
 
 .badge.warning {
-  background: #fed7aa;
-  color: #92400e;
+  background: var(--color-warning-soft);
+  color: var(--color-warning-text);
 }
 
 .badge.danger {
-  background: #fecaca;
-  color: #991b1b;
+  background: var(--color-danger-soft);
+  color: var(--color-danger-text);
 }
 
 .badge.info {
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--color-info-soft);
+  color: var(--color-info-text);
 }
 
 .badge.increasing {
-  background: #d1fae5;
-  color: #065f46;
+  background: var(--color-success-soft);
+  color: var(--color-success-text);
 }
 
 .badge.decreasing {
-  background: #fecaca;
-  color: #991b1b;
+  background: var(--color-danger-soft);
+  color: var(--color-danger-text);
 }
 
 .badge.stable {
-  background: #e0e7ff;
-  color: #3730a3;
+  background: var(--color-neutral-soft);
+  color: var(--color-neutral-text);
 }
 
 .badge.high {
-  background: #fecaca;
-  color: #991b1b;
+  background: var(--color-danger-soft);
+  color: var(--color-danger-text);
 }
 
 .badge.medium {
-  background: #fed7aa;
-  color: #92400e;
+  background: var(--color-warning-soft);
+  color: var(--color-warning-text);
 }
 
 .badge.low {
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--color-info-soft);
+  color: var(--color-info-text);
 }
 
 .loading {
@@ -561,9 +641,9 @@ tbody tr:hover {
 }
 
 .error {
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  color: #991b1b;
+  background: var(--color-danger-faint);
+  border: 1px solid var(--color-danger-border-soft);
+  color: var(--color-danger-text);
   padding: 1rem;
   border-radius: 8px;
   margin: 1rem 0;

@@ -151,7 +151,7 @@
                     cy="100"
                     :r="DONUT_RADIUS"
                     fill="none"
-                    stroke="#e2e8f0"
+                    style="stroke: var(--color-chart-grid)"
                     stroke-width="25"
                   />
                   <circle
@@ -613,7 +613,8 @@ export default {
       const categoryMap = {};
 
       // Use a single neutral slate/gray color for all categories
-      const singleColor = "#64748b"; // Neutral slate gray color
+      // var() is resolved via :style (cat.color), so it follows the theme
+      const singleColor = "var(--color-chart-muted)";
 
       // Get SKUs from orders in the filtered time period
       const orderedSkus = new Set();
@@ -1207,11 +1208,11 @@ export default {
 }
 
 .metric-good {
-  color: #10b981;
+  color: var(--color-emerald-strong);
 }
 
 .metric-warning {
-  color: #f59e0b;
+  color: var(--color-amber-strong);
 }
 
 .metric-bad {
@@ -1328,7 +1329,7 @@ export default {
 }
 
 .line-bar.empty-bar:hover {
-  background: #cbd5e1;
+  background: var(--color-border-strong);
   transform: none;
 }
 
@@ -1358,12 +1359,12 @@ export default {
 .success-icon {
   width: 48px;
   height: 48px;
-  color: #10b981;
+  color: var(--color-emerald-strong);
 }
 
 .no-backlog-text {
   font-size: 1.125rem;
-  color: #10b981;
+  color: var(--color-emerald-strong);
   font-weight: 600;
   margin: 0;
 }
