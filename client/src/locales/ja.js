@@ -6,6 +6,7 @@ export default {
     orders: '注文',
     finance: '財務',
     demandForecast: '需要予測',
+    restocking: '補充発注',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
   },
@@ -106,6 +107,12 @@ export default {
     title: '注文',
     description: '顧客注文の表示と管理',
     allOrders: 'すべての注文',
+    submittedOrders: '発注済み注文',
+    submittedOrdersEmpty: '送信済みの補充発注はまだありません。',
+    submittedDate: '発注日',
+    statusSubmitted: '送信済み',
+    leadTime: 'リードタイム',
+    leadTimeDays: '{count}日',
     totalOrders: '総注文数',
     totalRevenue: '総収益',
     avgOrderValue: '平均注文額',
@@ -127,6 +134,37 @@ export default {
       expectedDelivery: '予定配達日',
       actualDelivery: '実際の配達日'
     }
+  },
+
+  // Restocking
+  restocking: {
+    title: '補充発注',
+    description: '需要予測と予算に基づく推奨発注リストを表示します',
+    filtersNote: 'グローバルフィルターはこのページには適用されません。需要予測は倉庫やカテゴリー別に分かれていません。',
+    budget: '予算',
+    budgetLabel: '補充予算',
+    recommendedTotal: '推奨合計',
+    remaining: '残額',
+    itemsCount: '品目数',
+    min: '最小',
+    max: '最大',
+    emptyState: '現在の予算に収まる品目がありません。予算を増やすと推奨が表示されます。',
+    placeOrder: '発注する',
+    submitting: '送信中...',
+    orderSuccess: '注文 {orderNumber} を送信しました。',
+    viewOrders: '注文を表示',
+    orderFailed: '発注に失敗しました: {message}',
+    loadFailed: '推奨の読み込みに失敗しました: {message}',
+    table: {
+      sku: 'SKU',
+      item: '品目',
+      trend: 'トレンド',
+      quantity: '数量',
+      unitCost: '単価',
+      lineTotal: '小計',
+      leadTime: 'リードタイム'
+    },
+    days: '{count}日'
   },
 
   // Finance/Spending
@@ -359,7 +397,14 @@ export default {
     '48V DC Power Supply Unit': '48V DC電源ユニット',
     'USB-C PD 100W Power Supply': 'USB-C PD 100W電源',
     'Battery Backup Power Supply': 'バッテリバックアップ電源',
-    'Adjustable Bench Power Supply': '可変ベンチ電源'
+    'Adjustable Bench Power Supply': '可変ベンチ電源',
+    'Industrial Widget Type A': '産業用ウィジェットA型',
+    'Steel Bearing Assembly': 'スチールベアリング組立',
+    'High-Temperature Gasket': '耐熱ガスケット',
+    'Electric Motor 5HP': '電動モーター5HP',
+    'Oil Filter Cartridge': 'オイルフィルターカートリッジ',
+    'Pressure Relief Valve': '圧力逃がし弁',
+    'Logic Controller Board': 'ロジックコントローラ基板'
   },
 
   // Customer Names
