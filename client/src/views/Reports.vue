@@ -1,8 +1,8 @@
 <template>
   <div class="reports">
     <div class="page-header">
-      <h2>Performance Reports</h2>
-      <p>View quarterly performance metrics and monthly trends</p>
+      <h2>{{ t("reports.title") }}</h2>
+      <p>{{ t("reports.description") }}</p>
     </div>
 
     <LoadError v-if="error" @retry="loadData" />
@@ -14,23 +14,23 @@
       <!-- Quarterly Performance -->
       <div class="card">
         <div class="card-header">
-          <h3 class="card-title">Quarterly Performance</h3>
+          <h3 class="card-title">{{ t("reports.quarterly.title") }}</h3>
         </div>
         <div class="table-container">
           <table class="reports-table">
             <thead>
               <tr>
-                <th>Quarter</th>
-                <th>Total Orders</th>
-                <th>Total Revenue</th>
-                <th>Avg Order Value</th>
-                <th>Fulfillment Rate</th>
+                <th>{{ t("reports.quarterly.quarter") }}</th>
+                <th>{{ t("reports.quarterly.totalOrders") }}</th>
+                <th>{{ t("reports.quarterly.totalRevenue") }}</th>
+                <th>{{ t("reports.quarterly.avgOrderValue") }}</th>
+                <th>{{ t("reports.quarterly.fulfillmentRate") }}</th>
               </tr>
             </thead>
             <tbody>
               <tr v-for="q in quarterlyData" :key="q.quarter">
                 <td>
-                  <strong>{{ q.quarter }}</strong>
+                  <strong>{{ formatQuarter(q.quarter) }}</strong>
                 </td>
                 <td>{{ q.total_orders }}</td>
                 <td>{{ formatCurrency(q.total_revenue) }}</td>
@@ -49,10 +49,14 @@
       <!-- Monthly Trends Chart -->
       <div class="card">
         <div class="card-header">
-          <h3 class="card-title">Monthly Revenue Trend</h3>
+          <h3 class="card-title">{{ t("reports.monthlyTrend.title") }}</h3>
         </div>
         <div class="chart-container">
-          <div class="bar-chart">
+          <div
+            class="bar-chart"
+            role="img"
+            :aria-label="t('reports.monthlyTrend.chartLabel')"
+          >
             <div
               v-for="month in monthlyData"
               :key="month.month"
@@ -62,7 +66,12 @@
                 <div
                   class="bar"
                   :style="{ height: getBarHeight(month.revenue) + 'px' }"
-                  :title="formatCurrency(month.revenue)"
+                  :title="
+                    t('reports.monthlyTrend.barTitle', {
+                      month: formatMonth(month.month),
+                      revenue: formatCurrency(month.revenue),
+                    })
+                  "
                 ></div>
               </div>
               <div class="bar-label">{{ formatMonth(month.month) }}</div>
@@ -74,17 +83,17 @@
       <!-- Month-over-Month Comparison -->
       <div class="card">
         <div class="card-header">
-          <h3 class="card-title">Month-over-Month Analysis</h3>
+          <h3 class="card-title">{{ t("reports.monthOverMonth.title") }}</h3>
         </div>
         <div class="table-container">
           <table class="reports-table">
             <thead>
               <tr>
-                <th>Month</th>
-                <th>Orders</th>
-                <th>Revenue</th>
-                <th>Change</th>
-                <th>Growth Rate</th>
+                <th>{{ t("reports.monthOverMonth.month") }}</th>
+                <th>{{ t("reports.monthOverMonth.orders") }}</th>
+                <th>{{ t("reports.monthOverMonth.revenue") }}</th>
+                <th>{{ t("reports.monthOverMonth.change") }}</th>
+                <th>{{ t("reports.monthOverMonth.growthRate") }}</th>
               </tr>
             </thead>
             <tbody>
@@ -141,20 +150,20 @@
       <!-- Summary Stats -->
       <div class="stats-grid">
         <div class="stat-card">
-          <div class="stat-label">Total Revenue (YTD)</div>
+          <div class="stat-label">{{ t("reports.stats.totalRevenueYtd") }}</div>
           <div class="stat-value">{{ formatCurrency(totalRevenue) }}</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">Avg Monthly Revenue</div>
+          <div class="stat-label">{{ t("reports.stats.avgMonthlyRevenue") }}</div>
           <div class="stat-value">{{ formatCurrency(avgMonthlyRevenue) }}</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">Total Orders (YTD)</div>
+          <div class="stat-label">{{ t("reports.stats.totalOrdersYtd") }}</div>
           <div class="stat-value">{{ totalOrders }}</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">Best Performing Quarter</div>
-          <div class="stat-value">{{ bestQuarter }}</div>
+          <div class="stat-label">{{ t("reports.stats.bestQuarter") }}</div>
+          <div class="stat-value">{{ formatQuarter(bestQuarter) }}</div>
         </div>
       </div>
     </div>
@@ -254,28 +263,34 @@ export default {
     };
 
     const formatMonth = (monthStr) => {
-      // Convert YYYY-MM to readable format
-      const parts = monthStr.split("-");
-      const year = parts[0];
-      const month = parts[1];
-
-      const monthNames = [
-        "Jan",
-        "Feb",
-        "Mar",
-        "Apr",
-        "May",
-        "Jun",
-        "Jul",
-        "Aug",
-        "Sep",
-        "Oct",
-        "Nov",
-        "Dec",
+      // Convert YYYY-MM to a localized label ("Jan 2025" / "2025年1月")
+      if (typeof monthStr !== "string") return "";
+      const [year, month] = monthStr.split("-");
+      const monthKeys = [
+        "jan",
+        "feb",
+        "mar",
+        "apr",
+        "may",
+        "jun",
+        "jul",
+        "aug",
+        "sep",
+        "oct",
+        "nov",
+        "dec",
       ];
-      const monthIndex = parseInt(month) - 1;
+      const key = monthKeys[parseInt(month, 10) - 1];
+      // Unknown month: show the raw value instead of "undefined"
+      if (!key) return monthStr;
+      return t("reports.monthLabel", { month: t(`months.${key}`), year });
+    };
 
-      return monthNames[monthIndex] + " " + year;
+    // The API sends quarters as "Q1-2025"; render them per locale
+    const formatQuarter = (quarterStr) => {
+      const match = /^Q(\d)-(\d{4})$/.exec(quarterStr || "");
+      if (!match) return quarterStr || "";
+      return t("reports.quarterLabel", { quarter: match[1], year: match[2] });
     };
 
     const getBarHeight = (revenue) => {
@@ -329,7 +344,7 @@ export default {
 
     const getGrowthRate = (current, previous) => {
       if (previous === 0) {
-        return "N/A";
+        return t("common.notAvailable");
       }
 
       const rate = ((current - previous) / previous) * 100;
@@ -356,6 +371,7 @@ export default {
       bestQuarter,
       formatCurrency,
       formatMonth,
+      formatQuarter,
       getBarHeight,
       getFulfillmentClass,
       getChangeValue,

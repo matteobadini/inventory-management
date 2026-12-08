@@ -1,13 +1,15 @@
 <template>
   <BaseModal
     :is-open="Boolean(isOpen && costData)"
-    :title="`${costData?.month} Cost Breakdown`"
+    :title="
+      t('finance.costDetail.title', { month: translateMonth(costData?.month) })
+    "
     size="md"
     @close="$emit('close')"
   >
     <div class="cost-summary">
       <div class="summary-card total">
-        <div class="summary-label">Total Costs</div>
+        <div class="summary-label">{{ t("finance.totalCosts") }}</div>
         <div class="summary-value">
           {{ currencySymbol }}{{ totalCosts.toLocaleString() }}
         </div>
@@ -37,14 +39,16 @@
             </svg>
           </div>
           <div class="cost-info">
-            <div class="cost-name">Procurement</div>
+            <div class="cost-name">
+              {{ t("finance.monthlyCostFlow.procurement") }}
+            </div>
             <div class="cost-amount">
               {{ currencySymbol }}{{ costData.procurement.toLocaleString() }}
             </div>
           </div>
         </div>
         <div class="cost-percentage">
-          {{ getProcurementPercentage() }}% of total
+          {{ percentOfTotal(getProcurementPercentage()) }}
         </div>
       </div>
 
@@ -68,14 +72,16 @@
             </svg>
           </div>
           <div class="cost-info">
-            <div class="cost-name">Operational</div>
+            <div class="cost-name">
+              {{ t("finance.monthlyCostFlow.operational") }}
+            </div>
             <div class="cost-amount">
               {{ currencySymbol }}{{ costData.operational.toLocaleString() }}
             </div>
           </div>
         </div>
         <div class="cost-percentage">
-          {{ getOperationalPercentage() }}% of total
+          {{ percentOfTotal(getOperationalPercentage()) }}
         </div>
       </div>
 
@@ -98,13 +104,15 @@
             </svg>
           </div>
           <div class="cost-info">
-            <div class="cost-name">Labor</div>
+            <div class="cost-name">{{ t("finance.monthlyCostFlow.labor") }}</div>
             <div class="cost-amount">
               {{ currencySymbol }}{{ costData.labor.toLocaleString() }}
             </div>
           </div>
         </div>
-        <div class="cost-percentage">{{ getLaborPercentage() }}% of total</div>
+        <div class="cost-percentage">
+          {{ percentOfTotal(getLaborPercentage()) }}
+        </div>
       </div>
 
       <div class="cost-item overhead">
@@ -120,20 +128,24 @@
             </svg>
           </div>
           <div class="cost-info">
-            <div class="cost-name">Overhead</div>
+            <div class="cost-name">
+              {{ t("finance.monthlyCostFlow.overhead") }}
+            </div>
             <div class="cost-amount">
               {{ currencySymbol }}{{ costData.overhead.toLocaleString() }}
             </div>
           </div>
         </div>
         <div class="cost-percentage">
-          {{ getOverheadPercentage() }}% of total
+          {{ percentOfTotal(getOverheadPercentage()) }}
         </div>
       </div>
     </div>
 
     <template #footer="{ close }">
-      <button class="btn-secondary" @click="close">Close</button>
+      <button class="btn-secondary" @click="close">
+        {{ t("common.close") }}
+      </button>
     </template>
   </BaseModal>
 </template>
@@ -143,7 +155,31 @@ import BaseModal from "./BaseModal.vue";
 import { computed } from "vue";
 import { useI18n } from "../composables/useI18n";
 
-const { currentCurrency } = useI18n();
+const { t, currentCurrency } = useI18n();
+
+// costData.month is an English abbreviation ("Jan"); map it to the locale name
+const translateMonth = (month) => {
+  const key = String(month || "").toLowerCase();
+  const known = [
+    "jan",
+    "feb",
+    "mar",
+    "apr",
+    "may",
+    "jun",
+    "jul",
+    "aug",
+    "sep",
+    "oct",
+    "nov",
+    "dec",
+  ];
+  return known.includes(key) ? t(`months.${key}`) : month;
+};
+
+// Word order differs per language, so the number lives inside the message
+const percentOfTotal = (percent) =>
+  t("finance.costDetail.percentOfTotal", { percent });
 
 const currencySymbol = computed(() => {
   return currentCurrency.value === "JPY" ? "¥" : "$";

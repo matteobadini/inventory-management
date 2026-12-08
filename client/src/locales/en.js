@@ -7,6 +7,7 @@ export default {
     finance: "Finance",
     demandForecast: "Demand Forecast",
     restocking: "Restocking",
+    reports: "Reports",
     companyName: "Catalyst Components",
     subtitle: "Inventory Management System",
   },
@@ -57,6 +58,24 @@ export default {
       priority: "Priority",
       unitsShort: "units short",
       days: "days",
+      actions: "Actions",
+      createPo: "Create PO",
+      viewPo: "View PO",
+    },
+    orderStatusChart: {
+      label: "Order status breakdown. {summary}",
+    },
+    productDetail: {
+      title: "Product Details",
+      currentStock: "Current Stock",
+      firstOrderDate: "First Order Date",
+    },
+    backlogDetail: {
+      title: "Inventory Shortage Details",
+      priorityBadge: "{priority} Priority",
+      shortageAmount: "Shortage Amount",
+      itemSku: "Item SKU",
+      expectedDate: "Expected Date",
     },
     topProducts: {
       title: "Top Products by Revenue",
@@ -80,6 +99,7 @@ export default {
     stockLevels: "Stock Levels",
     skus: "SKUs",
     searchPlaceholder: "Search by item name...",
+    searchLabel: "Search inventory by item name",
     clearSearch: "Clear search",
     exportCsv: "Export CSV",
     exportCsvTitle: "Download the items shown as a CSV file",
@@ -87,6 +107,14 @@ export default {
     totalValue: "Total Value",
     lowStockItems: "Low Stock Items",
     warehouses: "Warehouses",
+    detail: {
+      title: "Inventory Item Details",
+      skuLabel: "SKU: {sku}",
+      stockLevel: "Stock Level",
+      vsReorderPoint: "vs. reorder point",
+      unitsRemaining: "Units Remaining",
+      unknown: "Unknown",
+    },
     table: {
       sku: "SKU",
       itemName: "Item Name",
@@ -208,6 +236,11 @@ export default {
       vendor: "Vendor",
       date: "Date",
       amount: "Amount",
+      details: "Transaction Details",
+    },
+    costDetail: {
+      title: "{month} Cost Breakdown",
+      percentOfTotal: "{percent}% of total",
     },
   },
 
@@ -229,6 +262,42 @@ export default {
       change: "Change",
       trend: "Trend",
       period: "Period",
+    },
+  },
+
+  // Reports
+  reports: {
+    title: "Performance Reports",
+    description: "View quarterly performance metrics and monthly trends",
+    quarterLabel: "Q{quarter} {year}",
+    monthLabel: "{month} {year}",
+    quarterly: {
+      title: "Quarterly Performance",
+      quarter: "Quarter",
+      totalOrders: "Total Orders",
+      totalRevenue: "Total Revenue",
+      avgOrderValue: "Avg Order Value",
+      fulfillmentRate: "Fulfillment Rate",
+    },
+    monthlyTrend: {
+      title: "Monthly Revenue Trend",
+      chartLabel:
+        "Bar chart of monthly revenue. The values for each month are listed in the Month-over-Month Analysis table below.",
+      barTitle: "{month}: {revenue}",
+    },
+    monthOverMonth: {
+      title: "Month-over-Month Analysis",
+      month: "Month",
+      orders: "Orders",
+      revenue: "Revenue",
+      change: "Change",
+      growthRate: "Growth Rate",
+    },
+    stats: {
+      totalRevenueYtd: "Total Revenue (YTD)",
+      avgMonthlyRevenue: "Avg Monthly Revenue",
+      totalOrdersYtd: "Total Orders (YTD)",
+      bestQuarter: "Best Performing Quarter",
     },
   },
 
@@ -374,6 +443,14 @@ export default {
     status: "Status",
     createdDate: "Created",
     noNotes: "None",
+    statuses: {
+      pending: "Pending",
+      draft: "Draft",
+      delivered: "Delivered",
+      received: "Received",
+      completed: "Completed",
+      cancelled: "Cancelled",
+    },
   },
 
   // Theme
@@ -404,5 +481,7 @@ export default {
     filter: "Filter",
     export: "Export",
     items: "items",
+    unitsCount: "{count} units",
+    notAvailable: "N/A",
   },
 };

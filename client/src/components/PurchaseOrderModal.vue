@@ -11,7 +11,11 @@
                   : t("purchaseOrder.createTitle")
               }}
             </h3>
-            <button class="close-button" @click="close">
+            <button
+              class="close-button"
+              :aria-label="t('common.close')"
+              @click="close"
+            >
               <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
                 <path
                   d="M15 5L5 15M5 5L15 15"
@@ -72,7 +76,7 @@
                   <div class="info-label">{{ t("purchaseOrder.status") }}</div>
                   <div class="info-value">
                     <span class="badge" :class="statusClass">{{
-                      purchaseOrder.status
+                      statusLabel
                     }}</span>
                   </div>
                 </div>
@@ -291,6 +295,15 @@ const isValid = computed(() => {
     c >= 0 &&
     !!form.expected_delivery_date
   );
+});
+
+// Known statuses are translated; anything else is shown as sent by the API
+const statusLabel = computed(() => {
+  const status = (purchaseOrder.value?.status || "").toLowerCase();
+  return t(`purchaseOrder.statuses.${status}`) ===
+    `purchaseOrder.statuses.${status}`
+    ? purchaseOrder.value?.status
+    : t(`purchaseOrder.statuses.${status}`);
 });
 
 const statusClass = computed(() => {
@@ -588,9 +601,9 @@ onUnmounted(() => document.removeEventListener("keydown", onKeydown));
 
 .form-field input:focus,
 .form-field textarea:focus {
-  outline: none;
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
   border-color: var(--color-accent);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
 }
 
 .form-field input:disabled,

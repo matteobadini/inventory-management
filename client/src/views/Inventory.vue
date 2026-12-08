@@ -35,6 +35,7 @@
                 v-model="searchQuery"
                 type="text"
                 :placeholder="t('inventory.searchPlaceholder')"
+                :aria-label="t('inventory.searchLabel')"
                 class="search-input"
               />
               <button
@@ -457,14 +458,18 @@ export default {
 }
 
 .search-input:focus {
-  outline: none;
-  border-color: #3b82f6;
+  border-color: var(--color-accent);
   background: var(--color-surface);
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+/* Visible keyboard focus ring (the old rule removed the outline entirely) */
+.search-input:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 .search-input::placeholder {
-  color: var(--color-text-subtle);
+  color: var(--color-text-muted);
 }
 
 .clear-search {
@@ -477,7 +482,7 @@ export default {
   background: transparent;
   border: none;
   border-radius: 4px;
-  color: var(--color-text-subtle);
+  color: var(--color-text-muted);
   cursor: pointer;
   transition: all 0.2s;
 }
